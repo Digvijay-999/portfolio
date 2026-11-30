@@ -8,11 +8,11 @@ Tick items as they finish. A new session continues from the first unticked item.
 - [x] Theme tokens and Geist fonts, npm scripts, DECISIONS.md and STATUS.md created, committed
 
 ## Phase 2: Dots engine
-- [ ] format.ts, shapes.ts, store.ts
-- [ ] DotCanvas (persistent, client-only) and DotCloud shader ported from the prototype
-- [ ] SmoothScroll (Lenis + GSAP ticker) and Chapter (entry transition + beats)
-- [ ] Hero intro, counter, cursor, quality tiers, reduced motion, no-WebGL fallback
-- [ ] Verified both scroll directions, no per-frame React renders, reviewed, committed
+- [x] format.ts, shapes.ts, store.ts
+- [x] DotCanvas (persistent, client-only) and DotCloud shader ported from the prototype
+- [x] SmoothScroll (Lenis + GSAP ticker) and Chapter (entry transition + beats)
+- [x] Hero intro, counter, cursor, quality tiers, reduced motion, no-WebGL fallback
+- [x] Verified both scroll directions, no per-frame React renders, reviewed, committed
 
 ## Phase 3: Shapes
 - [ ] cme  - [ ] commercepulse  - [ ] tasklane  - [ ] georecon  - [ ] landsync

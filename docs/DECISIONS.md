@@ -24,3 +24,6 @@ Defaults taken from SPEC "Open decisions" and choices made during the build. New
 | 18 | Link Preview not installed as-is: it calls api.microlink.io at runtime. Previews use local shape images or are skipped | No third-party calls from visitors' browsers |
 | 19 | ScrollStack and Text Reveal run their own scroll listeners; they are rebuilt small on GSAP ScrollTrigger so Lenis stays the only scroll driver | Scroll → store → useFrame rule |
 | 20 | `@magicui/iphone-15-pro` doesn't exist; `@magicui/iphone` does | Registry check |
+| 21 | Proof-row counters are scrubbed by the chapter's beats timeline (`data-count`), not Magic UI's Number Ticker: the registry ticker starts on an in-view spring timer, so in a sticky stage it fires while the proof beat is still hidden, and its server HTML shows 0 | Scrubbed by scroll, readable without JS |
+| 22 | Terminal typing, code cards, pipeline strip, event log and step trackers are small local components scrubbed by the beats timeline, not the registry Terminal/Animated Beam (they run on their own timers) | Motion is scrubbed by scroll, per CLAUDE.md |
+| 23 | Craft rule: no eyebrow label above headings. The hero has no kicker; each chapter's number and tag (SPEC) sit on a meta line under the name | Design skill floor, SPEC kept |

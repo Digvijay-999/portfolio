@@ -113,3 +113,43 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Chapters: height comes from --ch-h; phones cap the pin at 250vh. */
+.chapter {
+  height: var(--ch-h, 280vh);
+}
+@media (max-width: 767px) {
+  .chapter {
+    height: min(var(--ch-h, 280vh), 250vh);
+  }
+}
+
+/* Scrubbed elements start hidden only when JS runs; without JS everything is visible. */
+.js [data-beat],
+.js [data-chapter-header],
+.js [data-reveal-hidden] {
+  visibility: hidden;
+}
+
+/* No WebGL2: no canvas, static shape images instead. */
+.shape-fallback {
+  display: none;
+}
+.no-webgl .shape-fallback {
+  display: block;
+}
+
+/* Hero name: CSS reveal from the first paint (it is the LCP element, so it never waits for JS). */
+.hero-word {
+  animation: hero-word 0.9s var(--ease-out-expo) both;
+}
+@keyframes hero-word {
+  from {
+    opacity: 0.01;
+    transform: translateY(0.22em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
