@@ -48,6 +48,8 @@
 
 :root {
   color-scheme: dark;
+  /* The floating dock: 50px tall, 16px from the bottom, plus 24px of air and the device's safe area. */
+  --dock-safe: calc(90px + var(--safe-bottom, 0px));
   --background: #0a0a0b;
   --foreground: #ecebe6;
   --card: #121214;
@@ -157,4 +159,20 @@
   to {
     transform: none;
   }
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  :root {
+    --safe-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* While a chapter's proof/CTA beat is showing, the dock shrinks to an icons-only pill. */
+html[data-dock-compact] .dock-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

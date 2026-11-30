@@ -105,6 +105,12 @@ export default function Chapter({
         kfs.push(b.spec.kf ?? (i ? kfs[i - 1] : 0));
         masks.push(maskOf(b.spec.focus ?? []));
       });
+      // The dock shrinks to icons while this chapter's last (proof/CTA) beat shows; written only on change.
+      const html = document.documentElement;
+      const setCompact = (on: boolean) => {
+        if (on && html.dataset.dockCompact !== id) html.dataset.dockCompact = id;
+        else if (!on && html.dataset.dockCompact === id) delete html.dataset.dockCompact;
+      };
       const apply = (p: number) => {
         const b = Math.min(p * n, n - 1e-6);
         const i = Math.floor(b);
@@ -114,6 +120,7 @@ export default function Chapter({
         const mask = masks[i];
         const keep = i < n - 1 && masks[i + 1] === mask;
         const keptFromPrev = i > 0 && masks[i - 1] === mask;
+        setCompact(i === n - 1 && p > 0 && p < 1);
         rec.focusMask = mask;
         rec.focusAmount = mask
           ? (keptFromPrev ? 1 : smooth(0.02, 0.22, local)) * (keep || i === n - 1 ? 1 : 1 - smooth(0.82, 0.98, local))
@@ -129,6 +136,7 @@ export default function Chapter({
           scrub: true,
           onUpdate: (s) => apply(s.progress),
           onRefresh: (s) => apply(s.progress),
+          onToggle: (s) => !s.isActive && setCompact(false),
         },
       });
       tl.to({}, { duration: n }, 0);
@@ -211,6 +219,7 @@ export default function Chapter({
       el.addEventListener("focusin", onFocus);
 
       return () => {
+        setCompact(false);
         el.removeEventListener("focusin", onFocus);
         unregisterChapter(rec);
       };
@@ -233,7 +242,7 @@ export default function Chapter({
         {stage ? <div className="pointer-events-none absolute inset-0 z-0">{stage}</div> : null}
         <div
           className={cn(
-            "relative z-10 flex w-full items-end justify-center px-5 pb-[max(5.5rem,9svh)] md:items-center md:px-[6vw] md:pb-0",
+            "relative z-10 flex w-full items-end justify-center px-5 pt-6 pb-[var(--dock-safe)] md:items-center md:px-[6vw]",
             textSide,
           )}
         >

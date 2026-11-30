@@ -22,6 +22,8 @@ export const dots = {
   opacity: 1,
   /** Current yaw/pitch of the cloud (mouse turn + idle sway), for HTML pinned to the canvas. */
   rot: { x: 0, y: 0 },
+  /** Smoothed cursor on the shape plane (world units; 9 = away) and when it last moved (ms). */
+  pointer: { x: 9, y: 9, t: 0 },
   /** Extra outward drift (goodbye footer overscroll, 404). */
   spread: 0,
   /** Transition phase for debugging: -1 settled, 0 shrink, 1 morph, 2 grow, 3 settle. */
@@ -86,7 +88,7 @@ export function slotOf(name: SlotName, v: View, mul = 1): Slot {
   let s: Slot;
   switch (name) {
     case "hero":
-      s = narrow ? { x: 0, y: 0.47, s: 0.5 } : { x: side, y: 0, s: 0.92 };
+      s = narrow ? { x: 0, y: 0.56, s: 0.42 } : { x: side, y: 0, s: 0.92 };
       break;
     case "right":
       s = narrow ? { x: 0, y: 0.6, s: 0.48 } : { x: side, y: 0, s: 0.86 };

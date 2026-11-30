@@ -3,7 +3,8 @@
 export const site = {
   name: "Digvijay Patil",
   role: "Full-stack developer · backend focus",
-  heroLine: "Full-stack developer with a backend focus. I also build GenAI and data systems.",
+  heroLine: "Full-stack · GenAI · Data",
+  heroCredentials: ["SIH internal winner · 2025, 2026", "AWS Certified Cloud Practitioner", "B.Tech CSE · CGPA 8.68"],
   location: "Pune, Maharashtra, India",
   timezone: "Asia/Kolkata",
   email: "dypatil2007@gmail.com",

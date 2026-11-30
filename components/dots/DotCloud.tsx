@@ -263,6 +263,9 @@ export default function DotCloud({ lowTier }: { lowTier: boolean }) {
     (u.uOffset.value as THREE.Vector2).set(dots.offset.x, dots.offset.y);
     (u.uMouse.value as THREE.Vector2).set(reduce ? 9 : p.mx, reduce ? 9 : p.my);
     (u.uRot.value as THREE.Vector2).set(p.rx, p.ry);
+    dots.pointer.x = p.mx;
+    dots.pointer.y = p.my;
+    dots.pointer.t = p.last;
     dots.rot.x = p.rx;
     dots.rot.y = p.ry;
   });

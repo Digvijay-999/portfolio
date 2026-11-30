@@ -7,12 +7,19 @@ import { useGSAP } from "@gsap/react";
 import { dots, registerChapter, unregisterChapter } from "@/lib/dots/store";
 import { ShapeFallback } from "./Chapter";
 import { site } from "@/content/site";
+import { projects } from "@/content/projects";
+import { useGoTo } from "./nav/useGoTo";
+import { usePuneTime } from "./usePuneTime";
+import Magnetic from "./Magnetic";
+import HeroReadout from "./HeroReadout";
 
 gsap.registerPlugin(SplitText, useGSAP);
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
-  const counter = useRef<HTMLParagraphElement>(null);
+  const counter = useRef<HTMLSpanElement>(null);
+  const goTo = useGoTo();
+  const time = usePuneTime();
 
   useGSAP(
     () => {
@@ -53,10 +60,12 @@ export default function Hero() {
   );
 
   const words = site.name.split(" ");
+  const chip = "rounded-full border border-line px-2.5 py-1 font-mono text-[11px] leading-none text-ink/80";
   return (
     <section ref={root} id="top" className="relative flex h-svh items-end md:items-center">
       <ShapeFallback id="hero" side="hero" />
-      <div className="relative z-10 w-full px-6 pb-[12svh] md:max-w-[46rem] md:px-[7vw] md:pb-0">
+      <HeroReadout />
+      <div className="relative z-10 w-full px-6 pb-[var(--dock-safe)] md:max-w-[46rem] md:px-[7vw] md:pb-0">
         <h1 className="text-[clamp(3.25rem,9vw,8rem)] leading-[0.9] font-semibold tracking-[-0.035em]">
           {words.map((w, i) => (
             <Fragment key={w}>
@@ -67,20 +76,64 @@ export default function Hero() {
             </Fragment>
           ))}
         </h1>
-        <p data-hero-sub className="mt-6 max-w-[26rem] text-lg leading-relaxed text-quiet text-pretty">
+        <p data-hero-sub className="mt-4 font-mono text-sm tracking-[0.08em] text-quiet uppercase md:mt-6">
           {site.heroLine}
         </p>
-        <p className="mt-10 font-mono text-xs text-quiet">
-          <span className="[@media(hover:none)]:hidden">Move your mouse over the dots</span>
-          <span className="hidden [@media(hover:none)]:inline">Drag across the dots</span>
-          <span aria-hidden="true"> · scroll ↓</span>
-        </p>
+        <ul className="mt-5 flex flex-wrap gap-1.5 md:mt-7" aria-label="Credentials">
+          {site.heroCredentials.map((c) => (
+            <li key={c} className={chip}>
+              {c}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5 flex flex-wrap gap-2 md:mt-8">
+          <Magnetic>
+            <a
+              href={`#${projects[0].slug}`}
+              onClick={(e) => {
+                e.preventDefault();
+                goTo(`#${projects[0].slug}`);
+              }}
+              className="inline-flex h-10 items-center rounded-full bg-ink px-5 text-sm font-medium text-bg transition-colors hover:bg-accent"
+            >
+              See the work
+            </a>
+          </Magnetic>
+          <Magnetic>
+            <a
+              href={site.links.resume}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-10 items-center rounded-full border border-line px-5 text-sm text-ink transition-colors hover:border-quiet"
+            >
+              Resume
+            </a>
+          </Magnetic>
+        </div>
+        <nav aria-label="Featured projects" className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-[11px] text-quiet md:mt-10">
+          <span>Featured</span>
+          {projects
+            .filter((p) => p.flagship)
+            .map((p) => (
+              <a
+                key={p.slug}
+                href={`#${p.slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goTo(`#${p.slug}`);
+                }}
+                className="text-ink/85 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-accent"
+              >
+                <span className="text-accent">{p.number}</span> {p.name}
+              </a>
+            ))}
+        </nav>
       </div>
-      <p
-        ref={counter}
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-5 left-6 z-10 font-mono text-[11px] tracking-wide text-quiet md:left-[7vw] [&_b]:font-medium [&_b]:text-ink"
-      />
+      <p className="pointer-events-none absolute bottom-[var(--dock-safe)] left-6 z-10 hidden gap-x-2 font-mono text-[11px] tracking-wide text-quiet md:left-[7vw] md:flex">
+        <span ref={counter} aria-hidden="true" className="[&_b]:font-medium [&_b]:text-ink" />
+        <span aria-hidden="true">·</span>
+        <span className="tabular">Pune, India{time ? ` · ${time} IST` : ""}</span>
+      </p>
     </section>
   );
 }
