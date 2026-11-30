@@ -1,0 +1,7 @@
+{
+  "source": "Parcels from LandSync's synthetic Pune Haveli demo dataset (demo-data/synthetic/pune_haveli_demo_parcels.geojson).",
+  "placeholder": false,
+  "parcels": 30,
+  "conflicts": 5,
+  "illustrative": "Layer B is a synthetic misregistration of the same demo parcels; the 5 conflicts are illustrative."
+}

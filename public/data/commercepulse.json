@@ -1,0 +1,33 @@
+{
+  "source": "Placeholder sample numbers, not real data: run with --json or --api for the real funnel.",
+  "placeholder": true,
+  "sessions": 1000,
+  "steps": [
+    {
+      "step": "view_item",
+      "sessions_reached": 640,
+      "rate_of_sessions": 0.64,
+      "rate_from_previous_step": 0.64
+    },
+    {
+      "step": "add_to_cart",
+      "sessions_reached": 230,
+      "rate_of_sessions": 0.23,
+      "rate_from_previous_step": 0.3594
+    },
+    {
+      "step": "begin_checkout",
+      "sessions_reached": 120,
+      "rate_of_sessions": 0.12,
+      "rate_from_previous_step": 0.5217
+    },
+    {
+      "step": "purchase",
+      "sessions_reached": 70,
+      "rate_of_sessions": 0.07,
+      "rate_from_previous_step": 0.5833
+    }
+  ],
+  "min_radius": 0.06,
+  "note": "Tier radius = count / sessions (sessions tier = 1), never below min_radius so tiny tiers stay visible. Numbers are placeholders."
+}

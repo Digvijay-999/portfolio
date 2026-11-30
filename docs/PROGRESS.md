@@ -15,9 +15,9 @@ Tick items as they finish. A new session continues from the first unticked item.
 - [x] Verified both scroll directions, no per-frame React renders, reviewed, committed
 
 ## Phase 3: Shapes
-- [ ] cme  - [ ] commercepulse  - [ ] tasklane  - [ ] georecon  - [ ] landsync
-- [ ] documind  - [ ] stagesync  - [ ] stucart  - [ ] about
-- [ ] All validated with dotsfile.py, previews rendered, committed
+- [x] cme  - [x] commercepulse  - [x] tasklane  - [x] georecon  - [x] landsync
+- [x] documind  - [x] stagesync  - [x] stucart  - [x] about
+- [x] All validated with dotsfile.py, previews rendered, committed
 
 ## Phase 4: Home page
 - [ ] content/projects.ts and content/site.ts from FACTS

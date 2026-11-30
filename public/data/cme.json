@@ -1,0 +1,116 @@
+{
+  "source": "pallets/flask chunked by Codebase Memory Engine's own chunker, embedded with all-MiniLM-L6-v2, reduced to 3D with UMAP; top 8 by cosine for the first question of its flask eval set.",
+  "placeholder": false,
+  "repo": "pallets/flask",
+  "commit": "49943b5",
+  "question": "How does Flask register URL routes and dispatch a request to a view function?",
+  "chunk_count": 944,
+  "model": "all-MiniLM-L6-v2",
+  "reduction": "umap",
+  "top": [
+    {
+      "rank": 1,
+      "file": "src/flask/views.py",
+      "score": 0.778,
+      "lines": [
+        "        rule are passed as keyword arguments.",
+        "        \"\"\"",
+        "        raise NotImplementedError()",
+        "",
+        "    @classmethod",
+        "    def as_view("
+      ]
+    },
+    {
+      "rank": 2,
+      "file": "src/flask/app.py",
+      "score": 0.735,
+      "lines": [
+        "        # if we provide automatic options for this URL and the",
+        "        # request came with the OPTIONS method, reply automatically",
+        "        if (",
+        "            getattr(rule, \"provide_automatic_options\", False)",
+        "            and req.method == \"OPTIONS\"",
+        "        ):"
+      ]
+    },
+    {
+      "rank": 3,
+      "file": "src/flask/views.py",
+      "score": 0.727,
+      "lines": [
+        "            init_every_request = False",
+        "",
+        "            def dispatch_request(self, name):",
+        "                return f\"Hello, {name}!\"",
+        "",
+        "        app.add_url_rule("
+      ]
+    },
+    {
+      "rank": 4,
+      "file": "src/flask/views.py",
+      "score": 0.724,
+      "lines": [
+        "    #: (``[\"GET\", \"HEAD\", \"OPTIONS\"]``) as ``route`` and",
+        "    #: ``add_url_rule`` by default.",
+        "    methods: t.ClassVar[t.Collection[str] | None] = None",
+        "",
+        "    #: Control whether the ``OPTIONS`` method is handled automatically.",
+        "    #: Uses the same default (``True``) as ``route`` and"
+      ]
+    },
+    {
+      "rank": 5,
+      "file": "src/flask/sansio/scaffold.py",
+      "score": 0.71,
+      "lines": [
+        "        rule: str,",
+        "        endpoint: str | None = None,",
+        "        view_func: ft.RouteCallable | None = None,",
+        "        provide_automatic_options: bool | None = None,",
+        "        **options: t.Any,",
+        "    ) -> None:"
+      ]
+    },
+    {
+      "rank": 6,
+      "file": "src/flask/views.py",
+      "score": 0.708,
+      "lines": [
+        "        view.__doc__ = cls.__doc__",
+        "        view.__module__ = cls.__module__",
+        "        view.methods = cls.methods  # type: ignore",
+        "        view.provide_automatic_options = cls.provide_automatic_options  # type: ignore",
+        "        return view",
+        ""
+      ]
+    },
+    {
+      "rank": 7,
+      "file": "src/flask/views.py",
+      "score": 0.705,
+      "lines": [
+        "    #: Create a new instance of this view class for every request by",
+        "    #: default. If a view subclass sets this to ``False``, the same",
+        "    #: instance is used for every request.",
+        "    #:",
+        "    #: A single instance is more efficient, especially if complex setup",
+        "    #: is done during init. However, storing data on ``self`` is no"
+      ]
+    },
+    {
+      "rank": 8,
+      "file": "tests/test_views.py",
+      "score": 0.696,
+      "lines": [
+        "    class Index(flask.views.View):",
+        "        methods = [\"OPTIONS\"]",
+        "",
+        "        def dispatch_request(self):",
+        "            return \"\", {\"X-Test\": \"test\"}",
+        ""
+      ]
+    }
+  ]
+}

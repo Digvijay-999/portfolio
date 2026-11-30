@@ -1,0 +1,13 @@
+{
+  "source": "Stage names of the pdf_ingest workflow from the Tasklane README; lanes and jobs are a drawn diagram.",
+  "placeholder": false,
+  "workflow": "pdf_ingest",
+  "stages": [
+    "validate_pdf",
+    "extract_text",
+    "chunk_document",
+    "summarize",
+    "write_artifacts"
+  ],
+  "lanes": 3
+}
