@@ -20,11 +20,9 @@ export default function Hero() {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const sub = root.current!.querySelector("[data-hero-sub]")!;
-      const split = SplitText.create(sub, { type: "words" });
-      gsap.set(sub, { visibility: "visible" });
-      if (!reduce) {
-        gsap.from(split.words, { opacity: 0, y: 10, duration: 0.7, ease: "power3.out", stagger: 0.035, delay: 0.55 });
-      }
+      const split = SplitText.create(sub, { type: "words", aria: "none" });
+      // Transform only: the line is painted from the first frame (it can be the LCP element on phones).
+      if (!reduce) gsap.from(split.words, { yPercent: 60, duration: 0.7, ease: "power3.out", stagger: 0.035, delay: 0.3 });
 
       // The counter reads the store from GSAP's ticker: no React state per frame.
       const el = counter.current!;
@@ -69,7 +67,7 @@ export default function Hero() {
             </Fragment>
           ))}
         </h1>
-        <p data-hero-sub data-reveal-hidden className="mt-6 max-w-[26rem] text-lg leading-relaxed text-quiet text-pretty">
+        <p data-hero-sub className="mt-6 max-w-[26rem] text-lg leading-relaxed text-quiet text-pretty">
           {site.heroLine}
         </p>
         <p className="mt-10 font-mono text-xs text-quiet">

@@ -145,17 +145,16 @@
   display: block;
 }
 
-/* Hero name: CSS reveal from the first paint (it is the LCP element, so it never waits for JS). */
+/* Hero name: a transform-only rise from the first paint. It is the LCP element, so it is fully opaque from the
+   first frame and never waits for JS. */
 .hero-word {
   animation: hero-word 0.9s var(--ease-out-expo) both;
 }
 @keyframes hero-word {
   from {
-    opacity: 0.01;
     transform: translateY(0.22em);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }

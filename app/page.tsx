@@ -16,6 +16,7 @@ const sampleLabel: Record<string, string | undefined> = {
 
 export default function Home() {
   return (
+    <>
     <main>
       <Arrival />
       <Hero />
@@ -24,7 +25,8 @@ export default function Home() {
       ))}
       <About />
       <Contact />
-      <Footer />
     </main>
+    <Footer />
+    </>
   );
 }

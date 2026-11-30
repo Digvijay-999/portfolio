@@ -27,7 +27,10 @@ export default function TransitionLink({
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     if (hide) gsap.to(hide, { autoAlpha: 0, x: -32, duration: 0.45, ease: "power2.in" });
-    fillThen(() => router.push(href));
+    fillThen(
+      () => router.push(href),
+      () => hide && gsap.to(hide, { autoAlpha: 1, x: 0, duration: 0.3 }),
+    );
   };
   return (
     <Link href={href} onClick={onClick} className={className}>

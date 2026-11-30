@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ReactLenis, useLenis } from "lenis/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { settle } from "@/lib/dots/transition";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,7 +28,10 @@ function LenisOnGsapTicker() {
     last.current = pathname;
     lenis.resize();
     if (!window.location.hash) lenis.scrollTo(0, { immediate: true, force: true });
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    const id = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      settle(); // whatever page this is, never leave the cloud filling the screen
+    });
     return () => cancelAnimationFrame(id);
   }, [pathname, lenis]);
   return null;

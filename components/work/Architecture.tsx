@@ -22,7 +22,8 @@ export default function Architecture({ steps }: { steps: Step[] }) {
       });
       tl.fromTo(q("[data-spine]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1 }, 0);
       q("[data-step]").forEach((el, i) => {
-        tl.fromTo(el, { opacity: 0.25 }, { opacity: 1, duration: 0.12 }, (i / Math.max(steps.length - 1, 1)) * 0.88);
+        // Only the marker lights; the text stays full contrast.
+        tl.fromTo(el.querySelector("[data-dot]"), { opacity: 0.2, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.12 }, (i / Math.max(steps.length - 1, 1)) * 0.88);
       });
     },
     { scope: root },
@@ -38,7 +39,7 @@ export default function Architecture({ steps }: { steps: Step[] }) {
         {steps.map((s, i) => (
           <li key={s.name} data-step className="flex items-start gap-4">
             <span className="mt-1 grid size-[15px] shrink-0 place-items-center rounded-full border border-accent bg-bg">
-              <span className="size-[5px] rounded-full bg-accent" />
+              <span data-dot className="size-[5px] rounded-full bg-accent" />
             </span>
             <span className="min-w-0">
               <span className="font-mono text-[11px] text-quiet tabular">{String(i + 1).padStart(2, "0")}</span>{" "}

@@ -39,3 +39,7 @@ Defaults taken from SPEC "Open decisions" and choices made during the build. New
 | 33 | Footer "reveal from under the page" is a scrubbed rise (yPercent + opacity), not a fixed underlay: an opaque page above it would hide the dot canvas | One canvas behind everything |
 | 34 | Magnetic buttons skipped | Decorative; the CTAs already have hover states |
 | 35 | Pages without a section of their own (colophon) show the quiet starfield | Phase 2 review note |
+| 36 | The canvas mounts after the load event when the main thread is idle; the hero name and line reveal with transforms only, so they are painted at first paint | Lighthouse: LCP 4.1 s → 0.9 s |
+| 37 | Dim/reveal states use colour (quiet → ink), never low opacity, wherever text is on screen; off-track GeoRecon beats are fully hidden | axe colour contrast |
+| 38 | Every route change settles the transition (`view.over` → 0) and Back during the fill cancels it | Phase 5–6 review |
+| 39 | A failed contact send keeps what was typed; the honeypot field is named so autofill ignores it; Resend failures are logged server-side only | Phase 5–6 review |

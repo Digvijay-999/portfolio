@@ -33,9 +33,20 @@ export default function DotCanvasMount() {
     dots.webgl = gl2;
     document.documentElement.classList.toggle("no-webgl", !gl2);
     notify();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- feature detection must run on the client
-    setOk(gl2);
-    return () => mq.removeEventListener("change", sync);
+    // The canvas (and three.js) loads after the page has loaded and the main thread is idle, so it never
+    // competes with the first paint of the text.
+    let idle = 0;
+    const start = () => {
+      const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+      idle = ric(() => setOk(gl2), { timeout: 1500 });
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      mq.removeEventListener("change", sync);
+      window.removeEventListener("load", start);
+      window.cancelIdleCallback?.(idle);
+    };
   }, []);
 
   return ok ? <DotCanvas /> : null;

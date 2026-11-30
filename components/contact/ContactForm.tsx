@@ -19,26 +19,26 @@ export default function ContactForm() {
   }
 
   return (
-    <form action={action} className="mt-10 grid max-w-[36rem] gap-4">
+    <form key={state ? JSON.stringify(state.values) : "new"} action={action} className="mt-10 grid max-w-[36rem] gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm text-quiet">
           Name
-          <input name="name" required maxLength={100} autoComplete="name" className={field} />
+          <input name="name" required maxLength={100} autoComplete="name" defaultValue={state?.values?.name} className={field} />
         </label>
         <label className="text-sm text-quiet">
           Email
-          <input name="email" type="email" required maxLength={200} autoComplete="email" className={field} />
+          <input name="email" type="email" required maxLength={200} autoComplete="email" defaultValue={state?.values?.email} className={field} />
         </label>
       </div>
       <label className="text-sm text-quiet">
         Message
-        <textarea name="message" required minLength={10} maxLength={5000} rows={5} className={field} />
+        <textarea name="message" required minLength={10} maxLength={5000} rows={5} defaultValue={state?.values?.message} className={field} />
       </label>
       {/* Honeypot: hidden from people and assistive tech; bots fill it. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
-          Company
-          <input name="company" tabIndex={-1} autoComplete="off" />
+          Leave this empty
+          <input name="hp_x" tabIndex={-1} autoComplete="new-password" />
         </label>
       </div>
       {state?.error ? (

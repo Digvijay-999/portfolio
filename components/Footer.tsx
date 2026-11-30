@@ -33,8 +33,8 @@ export default function Footer() {
     // Reveals from under the page: the content rises out of a lower offset as the footer arrives.
     gsap.fromTo(
       inner.current,
-      { yPercent: -28, opacity: 0.2 },
-      { yPercent: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: inner.current, start: "top bottom", end: "bottom bottom", scrub: true } },
+      { yPercent: -28 },
+      { yPercent: 0, ease: "none", scrollTrigger: { trigger: inner.current, start: "top bottom", end: "bottom bottom", scrub: true } },
     );
   });
 
@@ -87,7 +87,7 @@ export default function Footer() {
             Thanks for scrolling.
           </h2>
           <p className="mt-5 text-lg text-quiet">
-            That&apos;s me, rebuilt from 24,000 dots one more time. If something here is useful to you, my inbox is open.
+            That&apos;s me, rebuilt from the same dots one more time. If something here is useful to you, my inbox is open.
           </p>
           <p className="mt-10 text-ink/90">Off the keyboard: {site.offKeyboard.charAt(0).toLowerCase() + site.offKeyboard.slice(1)}</p>
           <p className="mt-8 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-quiet">

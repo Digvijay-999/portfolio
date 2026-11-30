@@ -51,7 +51,7 @@ export default function Colophon() {
         </Link>
         <h1 className="mt-6 text-[clamp(2.5rem,6vw,4.5rem)] leading-none font-semibold tracking-[-0.035em]">Colophon</h1>
         <p className="mt-6 text-lg leading-relaxed text-ink/85">
-          One WebGL canvas carries 24,000 dots across every page. Each shape is a binary file built offline from that
+          One WebGL canvas carries 24,000 dots (12,000 on phones) across every page. Each shape is a binary file built offline from that
           project&apos;s own data where it can be, and the scroll drives every change. Everything you read is HTML.
         </p>
 

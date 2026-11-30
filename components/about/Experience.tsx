@@ -19,7 +19,7 @@ export default function Experience() {
       });
       tl.fromTo("[data-line]", { scaleY: 0 }, { scaleY: 1, duration: 1 }, 0);
       gsap.utils.toArray<HTMLElement>("[data-entry]", root.current).forEach((el, i, all) => {
-        tl.fromTo(el, { opacity: 0.3 }, { opacity: 1, duration: 0.15 }, (i / all.length) * 0.9);
+        tl.fromTo(el.querySelector("[data-dot]"), { backgroundColor: "#0a0a0b" }, { backgroundColor: "#ff6a3d", duration: 0.15 }, (i / all.length) * 0.9);
       });
     },
     { scope: root },
@@ -30,7 +30,7 @@ export default function Experience() {
       <span data-line aria-hidden="true" className="absolute top-1 bottom-1 left-[5px] w-px origin-top bg-accent" />
       {experience.map((e) => (
         <li key={e.title} data-entry className="relative">
-          <span aria-hidden="true" className="absolute top-1.5 -left-8 size-[11px] rounded-full border border-accent bg-bg" />
+          <span data-dot aria-hidden="true" className="absolute top-1.5 -left-8 size-[11px] rounded-full border border-accent bg-bg" />
           {e.when ? <p className="font-mono text-xs text-quiet tabular">{e.when}</p> : null}
           <h3 className="mt-1 text-lg font-medium text-ink md:text-xl">
             {"href" in e && e.href ? (

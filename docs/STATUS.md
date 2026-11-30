@@ -66,3 +66,32 @@ Left out of the site until Dig adds them to docs/FACTS.md (or provides the file)
 | App screenshots (StageSync phone screens, Stucart storefront pages, CME, DocuMind, Tasklane dashboard) | Chapter beats, /work proof | Beats keep their text and drop the media |
 | Videos: Tasklane recovery-demo recording | Chapter 03 links, /work/tasklane | Not linked until a URL exists |
 | GeoRecon footage / point cloud Dig may publish | Chapter 04, georecon.bin | See "GeoRecon point cloud" above |
+
+## Quality (Phase 7, production build)
+
+- `npm run build`, `npm run lint`, `npm run typecheck` pass. `npm run test:e2e`: 17 tests pass (no console errors,
+  every chapter and case study reachable, screenshot suite at 1440x900 and 390x844 in `tests/__screens__/`, axe with
+  no serious or critical violations on `/` and `/work/tasklane`, keyboard reach, reduced motion, no-WebGL fallback).
+- Lighthouse 13.6, mobile preset, local production server:
+
+  | Page | Performance | LCP | CLS | TBT | Accessibility | Best practices | SEO |
+  |---|---|---|---|---|---|---|---|
+  | `/` | 79–82 | 0.9 s | 0 | 660–820 ms | 100 | 100 | 100 |
+  | `/work/tasklane` | 85 | 0.8 s | 0 | 570 ms | 100 | – | – |
+
+  LCP and CLS meet the targets. Performance is short of 90 because of blocking time when three.js and the dot cloud start
+  (the canvas already loads only after the page's load event, when the browser is idle). Lighthouse's 4x CPU throttling and
+  its software WebGL in headless Chrome exaggerate this; check on a real phone. Next lever if needed: start the canvas on
+  first scroll or pointer movement instead of at idle.
+
+## Case-study claims taken from READMEs (not in FACTS), please check
+
+The MDX was written from FACTS, SPEC and each README. Claims below come from the READMEs only:
+
+- documind.mdx: "17 Jest test suites with 93+ unit and integration tests"; quizzes 1–10 questions; 4,000-character queries.
+- georecon.mdx: remeshing "about 5 to 9 minutes … instead of 40+"; Docker memory requirements.
+- tasklane.mdx: benchmark on a Windows 11 laptop with two worker processes and the stub summarizer.
+- stucart.mdx: stock alerts every 30 seconds; payments on the roadmap.
+- stagesync.mdx: Kanishka and Yashraj described as leads (README team table; FACTS says "frontend and UI" and "features and QA").
+- landsync.mdx: 24 active and 6 quarantined records.
+- codebase-memory-engine.mdx: 800-character chunks, 60 s / 85 s deadlines, other "Engineering highlights" details.

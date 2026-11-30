@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { gsap } from "gsap";
@@ -23,8 +23,6 @@ export default function WorkHeader({ project }: { project: Project }) {
   useGSAP(
     () => {
       const rec = registerChapter({ id: `work-${project.slug}`, order: 0, shapes: [shape], slot: "header", entry: 1 });
-      view.dim = 0;
-      settle();
       ScrollTrigger.create({
         trigger: root.current,
         start: "bottom 85%",
@@ -39,6 +37,12 @@ export default function WorkHeader({ project }: { project: Project }) {
     },
     { scope: root },
   );
+
+  // Not inside useGSAP: reverting that context on unmount would restore view.over to 1.
+  useEffect(() => {
+    view.dim = 0;
+    settle();
+  }, []);
 
   const back = () => {
     gsap.to(root.current!.querySelector("[data-header-text]"), { autoAlpha: 0, x: -32, duration: 0.45, ease: "power2.in" });

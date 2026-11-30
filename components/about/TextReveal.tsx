@@ -14,9 +14,10 @@ export default function TextReveal({ sentences }: { sentences: string[] }) {
     () => {
       gsap.fromTo(
         gsap.utils.toArray<HTMLElement>("[data-word]", root.current),
-        { opacity: 0.16 },
+        // Colour, not opacity: the dim state is still quiet ink (#8d8b85), which passes AA contrast.
+        { color: "#8d8b85" },
         {
-          opacity: 1,
+          color: "#ecebe6",
           ease: "none",
           stagger: 0.1,
           scrollTrigger: { trigger: root.current, start: "top 78%", end: "bottom 45%", scrub: true },

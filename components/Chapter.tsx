@@ -137,8 +137,8 @@ export default function Chapter({
       q("[data-beat]").forEach((node, i) => {
         if (track) {
           if (i > 0) tl.to(row, { xPercent: -100 * i, duration: 0.32, ease: "power2.inOut" }, i - 0.16);
-          tl.fromTo(node, { opacity: i ? 0.15 : 0 }, { opacity: 1, duration: 0.2 }, Math.max(i - 0.1, 0));
-          if (i < n - 1) tl.to(node, { opacity: 0.15, duration: 0.2 }, i + 0.86);
+          tl.fromTo(node, { opacity: 0, pointerEvents: "none" }, { opacity: 1, pointerEvents: "auto", duration: 0.2 }, Math.max(i - 0.1, 0));
+          if (i < n - 1) tl.to(node, { opacity: 0, pointerEvents: "none", duration: 0.2 }, i + 0.86);
         } else {
           // Opacity only (never visibility), so every beat stays in the accessibility tree; hidden beats
           // don't take clicks meant for the visible one stacked in the same grid cell.

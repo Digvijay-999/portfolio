@@ -32,7 +32,7 @@ Tick items as they finish. A new session continues from the first unticked item.
 - [x] About, experience, skills, GitHub calendar  - [x] Contact  - [x] Goodbye footer  - [x] Colophon, 404, committed
 
 ## Phase 7: Quality
-- [ ] Playwright suite, axe, reduced motion, no-WebGL  - [ ] Lighthouse targets  - [ ] Review fixes, committed
+- [x] Playwright suite, axe, reduced motion, no-WebGL  - [x] Lighthouse (LCP and CLS met; performance 79–85, see STATUS)  - [x] Review fixes, committed
 
 ## Phase 8: Handover
 - [ ] README  - [ ] STATUS.md  - [ ] Final commit and summary

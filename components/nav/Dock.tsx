@@ -56,34 +56,35 @@ export default function Dock() {
         aria-label="Site"
         className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-line bg-bg/85 p-1 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.9)] backdrop-blur-md"
       >
-        <button type="button" className={btn} onClick={() => go("#top")} aria-label="Home">
+        <button type="button" className={btn} onClick={() => go("#top")}>
           <House className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Home</span>
+          <span className="sr-only sm:not-sr-only">Home</span>
         </button>
-        <button type="button" className={btn} popoverTarget="work-menu" aria-label="Work">
+        <button type="button" className={btn} popoverTarget="work-menu">
           <BriefcaseBusiness className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Work</span>
+          <span className="sr-only sm:not-sr-only">Work</span>
         </button>
-        <button type="button" className={btn} onClick={() => go("#about")} aria-label="About">
+        <button type="button" className={btn} onClick={() => go("#about")}>
           <UserRound className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">About</span>
+          <span className="sr-only sm:not-sr-only">About</span>
         </button>
-        <button type="button" className={btn} onClick={() => go("#contact")} aria-label="Contact">
+        <button type="button" className={btn} onClick={() => go("#contact")}>
           <Mail className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Contact</span>
+          <span className="sr-only sm:not-sr-only">Contact</span>
         </button>
-        <a href={site.links.resume} target="_blank" rel="noreferrer" className={btn} aria-label="Resume (PDF)">
+        <a href={site.links.resume} target="_blank" rel="noreferrer" className={btn}>
           <FileText className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Resume</span>
+          <span className="sr-only sm:not-sr-only">Resume</span>
+          <span className="sr-only"> (PDF)</span>
         </a>
         <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-line" />
         <button
           type="button"
           className={btn}
           onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE))}
-          aria-label="Search projects and sections (Ctrl+K)"
         >
           <Search className="size-4" aria-hidden="true" />
+          <span className="sr-only">Search</span>
           <kbd className="hidden font-mono text-[11px] md:inline">Ctrl K</kbd>
         </button>
       </nav>
