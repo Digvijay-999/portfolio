@@ -29,7 +29,7 @@ Tick items as they finish. A new session continues from the first unticked item.
 - [x] Eight MDX case studies  - [x] Template and diagrams  - [x] Transition  - [x] Metadata and share images, committed
 
 ## Phase 6: About to goodbye
-- [ ] About, experience, skills, GitHub calendar  - [ ] Contact  - [ ] Goodbye footer  - [ ] Colophon, 404, committed
+- [x] About, experience, skills, GitHub calendar  - [x] Contact  - [x] Goodbye footer  - [x] Colophon, 404, committed
 
 ## Phase 7: Quality
 - [ ] Playwright suite, axe, reduced motion, no-WebGL  - [ ] Lighthouse targets  - [ ] Review fixes, committed

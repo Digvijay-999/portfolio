@@ -41,7 +41,7 @@ export const experience = [
   {
     when: "",
     title: "Frontend development work",
-    body: "Frontend development work.",
+    body: "",
   },
   {
     when: "",

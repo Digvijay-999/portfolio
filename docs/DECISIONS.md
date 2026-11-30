@@ -34,3 +34,8 @@ Defaults taken from SPEC "Open decisions" and choices made during the build. New
 | 28 | Case-study transition: `view.over` blends the resolved slot toward a full-screen slot (fill), the route changes under it, the new page settles it. Back reverses to `/#slug`. Lenis is resized on every route change | Phase 5 |
 | 29 | "Solo project" removed from roles: FACTS doesn't say so | Phase 4 review |
 | 30 | CommercePulse's checks panel says "what the tests check (README)" instead of PASS badges | FACTS states a claim, not a run result |
+| 31 | About's three sentences are drafted from FACTS (SPEC's checklist asks Dig for them); replace in components/about/About.tsx | Missing content, logged in STATUS |
+| 32 | Contact form renders only when RESEND_API_KEY and CONTACT_TO_EMAIL are set at build time; rate limit is per server instance (in-memory) | Never fake a sent state; no new infra |
+| 33 | Footer "reveal from under the page" is a scrubbed rise (yPercent + opacity), not a fixed underlay: an opaque page above it would hide the dot canvas | One canvas behind everything |
+| 34 | Magnetic buttons skipped | Decorative; the CTAs already have hover states |
+| 35 | Pages without a section of their own (colophon) show the quiet starfield | Phase 2 review note |

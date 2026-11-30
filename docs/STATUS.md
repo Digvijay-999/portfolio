@@ -60,6 +60,8 @@ Left out of the site until Dig adds them to docs/FACTS.md (or provides the file)
 | GeoRecon test count | Chapter 04 proof | FACTS says 158 test functions; the README now says "All 151 unit and integration tests should pass". The site shows FACTS (158); please confirm |
 | StageSync status | /work/stagesync | The README says the MVP is still in progress (success items unchecked); the case study lists that as a limit. Please confirm |
 | Project dates | /work headers | No start/end dates in FACTS or READMEs, so the headers show none |
+| About: Dig's own three sentences | components/about/About.tsx (`ABOUT`) | Drafted from FACTS until Dig writes them |
+| Resend key for the contact form | `.env.local` / Vercel env: RESEND_API_KEY, CONTACT_TO_EMAIL (optional CONTACT_FROM_EMAIL) | Without them the form is hidden; the email and links still show. Rebuild after setting |
 | CME answer text | Chapter 01 beat 4 | No real answer text is recorded, so the beat shows the cited files only (no invented answer) |
 | App screenshots (StageSync phone screens, Stucart storefront pages, CME, DocuMind, Tasklane dashboard) | Chapter beats, /work proof | Beats keep their text and drop the media |
 | Videos: Tasklane recovery-demo recording | Chapter 03 links, /work/tasklane | Not linked until a URL exists |

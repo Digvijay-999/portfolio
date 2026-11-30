@@ -137,7 +137,14 @@ export function resolve(v: View) {
 
 /** Mirrors the prototype's scrollState(). */
 function resolveScroll(v: View) {
-  if (!recs.length) return;
+  if (!recs.length) {
+    // A page with no sections of its own (colophon): the quiet starfield.
+    const s = slotOf("full", v);
+    Object.assign(dots, { mode: "inplace", fromId: "about", toId: "about", morph: 0, scale: s.s, focusMask: 0, focusAmount: 0, opacity: 1, phase: -1 });
+    dots.offset.x = s.x;
+    dots.offset.y = s.y;
+    return;
+  }
   let k = 0;
   for (let i = 1; i < recs.length; i++) if (recs[i].entry > 0) k = i;
   const cur = recs[k];
