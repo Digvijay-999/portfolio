@@ -5,7 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { N_POINTS } from "@/lib/dots/format";
 import { getShape, loadShape, prefetch, type ShapeId } from "@/lib/dots/shapes";
-import { chapters, dots, HALF_H, notify, resolve } from "@/lib/dots/store";
+import { chapters, dots, HALF_H, notify, resolve, view } from "@/lib/dots/store";
 import { fragmentShader, vertexShader } from "./shader";
 
 const ASSEMBLE_DELAY = 0.4; // s of scattered drift before the dots fly in
@@ -259,7 +259,7 @@ export default function DotCloud({ lowTier }: { lowTier: boolean }) {
     u.uFocusMask.value = dots.focusMask >>> 0;
     u.uFocusAmount.value = dots.focusAmount;
     u.uSpread.value = dots.spread;
-    u.uOpacity.value = dots.opacity;
+    u.uOpacity.value = dots.opacity * (1 - 0.82 * view.dim);
     (u.uOffset.value as THREE.Vector2).set(dots.offset.x, dots.offset.y);
     (u.uMouse.value as THREE.Vector2).set(reduce ? 9 : p.mx, reduce ? 9 : p.my);
     (u.uRot.value as THREE.Vector2).set(p.rx, p.ry);

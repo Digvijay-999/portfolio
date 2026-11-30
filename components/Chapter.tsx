@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { cn } from "@/lib/utils";
+import { formatCount } from "@/lib/format";
 import { shapePng, type ShapeId } from "@/lib/dots/shapes";
 import { maskOf, registerChapter, unregisterChapter, type ChapterRec, type SlotName } from "@/lib/dots/store";
 
@@ -17,16 +18,22 @@ export type BeatSpec = {
   kf?: number;
 };
 
+export type Beat = { spec: BeatSpec; content: ReactNode; label?: string };
+
 export type ChapterProps = {
   id: string;
   order: number;
   shapes: ShapeId[];
   /** Where the dots sit; the text takes the other side. */
   side: "left" | "right";
-  /** Scroll length in vh (flagships ~400, others ~280; phones are capped). */
+  /** Scroll length in vh (flagships ~400, others ~280; phones are capped at 250). */
   height?: number;
   header: ReactNode;
-  beats: { spec: BeatSpec; content: ReactNode }[];
+  beats: Beat[];
+  /** Beats slide sideways on a pinned horizontal track instead of fading in place. */
+  track?: boolean;
+  /** A full-stage layer behind the text (e.g. GeoRecon's flight path). */
+  stage?: ReactNode;
   /** Extra scrubbed tweens on the beats timeline; 1 unit of time = 1 beat. */
   timeline?: (tl: gsap.core.Timeline, q: (sel: string) => Element[]) => void;
   className?: string;
@@ -41,8 +48,24 @@ const smooth = (a: number, b: number, x: number) => {
  * One chapter: a sticky stage plus beats. Two ScrollTriggers:
  * 1. entry, "top 75%" → "top -55%" (the prototype's top - 0.75vh → top + 0.55vh): shrink, morph, grow, settle;
  * 2. beats, from the end of the entry to the end of the pin: HTML beats, focus groups, in-place keyframes.
+ *
+ * Inside a beat, these attributes are scrubbed by the same timeline, so everything plays backwards too:
+ *   data-type          the text types in            data-count="n" [data-decimals]  counts up to n
+ *   data-stagger       children appear in order     data-light   children light up in order
  */
-export default function Chapter({ id, order, shapes, side, height = 280, header, beats, timeline, className }: ChapterProps) {
+export default function Chapter({
+  id,
+  order,
+  shapes,
+  side,
+  height = 280,
+  header,
+  beats,
+  track = false,
+  stage,
+  timeline,
+  className,
+}: ChapterProps) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -68,8 +91,8 @@ export default function Chapter({ id, order, shapes, side, height = 280, header,
       entry.to({}, { duration: 1 }, 0);
       entry.fromTo(
         q("[data-chapter-header]"),
-        { autoAlpha: 0, y: dy(28) },
-        { autoAlpha: 1, y: 0, duration: 0.12, ease: "power2.out" },
+        { opacity: 0, y: dy(28) },
+        { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" },
         0.86,
       );
 
@@ -86,7 +109,7 @@ export default function Chapter({ id, order, shapes, side, height = 280, header,
         const b = Math.min(p * n, n - 1e-6);
         const i = Math.floor(b);
         const local = b - i;
-        const prevKf = i ? kfs[i - 1] : kfs[0];
+        const prevKf = i ? kfs[i - 1] : 0; // beat 0 starts from the entry shape
         rec.kf = prevKf + (kfs[i] - prevKf) * smooth(0, 0.45, local);
         const mask = masks[i];
         const keep = i < n - 1 && masks[i + 1] === mask;
@@ -109,13 +132,88 @@ export default function Chapter({ id, order, shapes, side, height = 280, header,
         },
       });
       tl.to({}, { duration: n }, 0);
+
+      const row = q("[data-beats]")[0];
       q("[data-beat]").forEach((node, i) => {
-        tl.fromTo(node, { autoAlpha: 0, y: dy(24) }, { autoAlpha: 1, y: 0, duration: 0.18 }, i === 0 ? 0 : i + 0.02);
-        if (i < n - 1) tl.to(node, { autoAlpha: 0, y: dy(-18), duration: 0.14, ease: "power2.in" }, i + 0.86);
+        if (track) {
+          if (i > 0) tl.to(row, { xPercent: -100 * i, duration: 0.32, ease: "power2.inOut" }, i - 0.16);
+          tl.fromTo(node, { opacity: i ? 0.15 : 0 }, { opacity: 1, duration: 0.2 }, Math.max(i - 0.1, 0));
+          if (i < n - 1) tl.to(node, { opacity: 0.15, duration: 0.2 }, i + 0.86);
+        } else {
+          // Opacity only (never visibility), so every beat stays in the accessibility tree; hidden beats
+          // don't take clicks meant for the visible one stacked in the same grid cell.
+          tl.fromTo(
+            node,
+            { opacity: 0, y: dy(24), pointerEvents: "none" },
+            { opacity: 1, y: 0, pointerEvents: "auto", duration: 0.18 },
+            i === 0 ? 0 : i + 0.02,
+          );
+          if (i < n - 1)
+            tl.to(node, { opacity: 0, y: dy(-18), pointerEvents: "none", duration: 0.14, ease: "power2.in" }, i + 0.86);
+        }
+
+        node.querySelectorAll<HTMLElement>("[data-type]").forEach((t) => {
+          const full = t.textContent ?? "";
+          if (reduce || !full) return;
+          const o = { n: 0 };
+          t.textContent = ""; // the tween's start state; screen readers get the full text from a sibling
+          tl.fromTo(
+            o,
+            { n: 0 },
+            { n: full.length, duration: 0.42, ease: "none", onUpdate: () => (t.textContent = full.slice(0, Math.round(o.n))) },
+            i + 0.08,
+          );
+        });
+        node.querySelectorAll<HTMLElement>("[data-count]").forEach((c) => {
+          const to = Number(c.dataset.count);
+          const dec = Number(c.dataset.decimals ?? 0);
+          if (reduce || !Number.isFinite(to)) return;
+          const o = { v: 0 };
+          c.textContent = formatCount(0, dec);
+          tl.fromTo(
+            o,
+            { v: 0 },
+            { v: to, duration: 0.45, ease: "power2.out", onUpdate: () => (c.textContent = formatCount(o.v, dec)) },
+            i + 0.1,
+          );
+        });
+        node.querySelectorAll<HTMLElement>("[data-stagger]").forEach((list) => {
+          const kids = Array.from(list.children);
+          if (!kids.length) return;
+          tl.fromTo(
+            kids,
+            { opacity: 0, y: dy(8) },
+            { opacity: 1, y: 0, duration: 0.12, stagger: 0.5 / kids.length },
+            i + 0.14,
+          );
+        });
+        node.querySelectorAll<HTMLElement>("[data-light]").forEach((list) => {
+          const kids = Array.from(list.children);
+          if (!kids.length) return;
+          tl.fromTo(kids, { opacity: 0.28 }, { opacity: 1, duration: 0.1, stagger: 0.55 / kids.length }, i + 0.12);
+        });
+      });
+
+      q("[data-tick]").forEach((tick, i) => {
+        tl.fromTo(tick, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "none" }, i);
       });
       timeline?.(tl, q);
 
-      return () => unregisterChapter(rec);
+      // Keyboard users: focusing a control inside a beat scrolls to that beat so it is the one showing.
+      const onFocus = (e: FocusEvent) => {
+        const beat = (e.target as Element).closest?.("[data-beat]");
+        const st = tl.scrollTrigger;
+        if (!beat || !st) return;
+        const i = Number((beat as HTMLElement).dataset.beat);
+        const target = st.start + ((i + 0.5) / n) * (st.end - st.start);
+        if (Math.abs(window.scrollY - target) > ((st.end - st.start) / n) * 0.5) window.scrollTo({ top: target });
+      };
+      el.addEventListener("focusin", onFocus);
+
+      return () => {
+        el.removeEventListener("focusin", onFocus);
+        unregisterChapter(rec);
+      };
     },
     { scope: root, dependencies: [] },
   );
@@ -126,27 +224,40 @@ export default function Chapter({ id, order, shapes, side, height = 280, header,
       ref={root}
       id={id}
       data-chapter={id}
+      aria-labelledby={`${id}-title`}
       className={cn("chapter relative", className)}
       style={{ ["--ch-h" as string]: `${height}vh` }}
     >
       <div className="sticky top-0 flex h-svh w-full overflow-hidden">
         <ShapeFallback id={shapes[0]} side={side} />
+        {stage ? <div className="pointer-events-none absolute inset-0 z-0">{stage}</div> : null}
         <div
           className={cn(
-            "relative z-10 flex w-full items-end justify-center px-6 pb-[7svh] md:items-center md:px-[7vw] md:pb-0",
+            "relative z-10 flex w-full items-end justify-center px-5 pb-[max(5.5rem,9svh)] md:items-center md:px-[6vw] md:pb-0",
             textSide,
           )}
         >
-          <div className="chapter-text w-full max-w-[30rem] md:w-[min(30rem,40vw)]">
-            <div data-chapter-header>
-              {header}
-            </div>
-            <div className="mt-6 grid">
-              {beats.map((b, i) => (
-                <div key={i} data-beat={i} className="col-start-1 row-start-1">
-                  {b.content}
-                </div>
+          <div className="chapter-text w-full max-w-[34rem] md:w-[min(34rem,42vw)]">
+            <div data-chapter-header>{header}</div>
+            <div aria-hidden="true" className="mt-5 flex gap-1 md:mt-7">
+              {beats.map((_, i) => (
+                <span key={i} className="relative h-px flex-1 overflow-hidden bg-line">
+                  <span data-tick className="absolute inset-0 origin-left scale-x-0 bg-ink/70" />
+                </span>
               ))}
+            </div>
+            <div className={cn("mt-4 md:mt-6", track ? "overflow-clip" : "")}>
+              <div data-beats className={track ? "flex" : "grid"}>
+                {beats.map((b, i) => (
+                  <div
+                    key={i}
+                    data-beat={i}
+                    className={track ? "w-full shrink-0 pr-6" : "col-start-1 row-start-1"}
+                  >
+                    {b.content}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

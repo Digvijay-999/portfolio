@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { ReactLenis, useLenis } from "lenis/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -17,6 +18,18 @@ function LenisOnGsapTicker() {
     gsap.ticker.lagSmoothing(0);
     return () => gsap.ticker.remove(tick);
   }, [lenis]);
+
+  // On client navigation, start the new page at the top (unless it targets a hash) and re-measure triggers.
+  const pathname = usePathname();
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (!lenis || last.current === pathname) return;
+    last.current = pathname;
+    lenis.resize();
+    if (!window.location.hash) lenis.scrollTo(0, { immediate: true, force: true });
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [pathname, lenis]);
   return null;
 }
 

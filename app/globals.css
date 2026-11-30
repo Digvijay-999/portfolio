@@ -124,9 +124,15 @@
   }
 }
 
-/* Scrubbed elements start hidden only when JS runs; without JS everything is visible. */
+/* Scrubbed elements start transparent only when JS runs; without JS everything is visible. They stay in
+   the accessibility tree (opacity, never visibility), so keyboard and screen-reader users reach every beat. */
 .js [data-beat],
-.js [data-chapter-header],
+.js [data-chapter-header] {
+  opacity: 0;
+}
+.js [data-beat] {
+  pointer-events: none;
+}
 .js [data-reveal-hidden] {
   visibility: hidden;
 }

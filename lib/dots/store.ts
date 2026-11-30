@@ -52,6 +52,9 @@ export type ChapterRec = {
 
 const recs: ChapterRec[] = [];
 
+/** Groups lit by pointer or keyboard focus on an HTML control; 0 = none. */
+export const hover = { mask: 0, id: "" };
+
 export function registerChapter(rec: Omit<ChapterRec, "entry" | "kf" | "focusMask" | "focusAmount"> & Partial<ChapterRec>) {
   const full: ChapterRec = { entry: 0, kf: 0, focusMask: 0, focusAmount: 0, ...rec };
   const i = recs.findIndex((r) => r.id === rec.id);
@@ -84,10 +87,10 @@ export function slotOf(name: SlotName, v: View, mul = 1): Slot {
       s = narrow ? { x: 0, y: 0.47, s: 0.5 } : { x: side, y: 0, s: 0.92 };
       break;
     case "right":
-      s = narrow ? { x: 0, y: 0.38, s: 0.62 } : { x: side, y: 0, s: 0.86 };
+      s = narrow ? { x: 0, y: 0.6, s: 0.48 } : { x: side, y: 0, s: 0.86 };
       break;
     case "left":
-      s = narrow ? { x: 0, y: 0.38, s: 0.62 } : { x: -side, y: 0, s: 0.86 };
+      s = narrow ? { x: 0, y: 0.6, s: 0.48 } : { x: -side, y: 0, s: 0.86 };
       break;
     case "full":
       // The starfield spans x in [-1, 1], y in [-0.62, 0.62]; cover the whole view.
@@ -104,7 +107,7 @@ export function slotOf(name: SlotName, v: View, mul = 1): Slot {
       s = { x: 0, y: narrow ? 0.3 : 0, s: narrow ? 0.7 : 1.1 };
   }
   // Project shapes are up to 0.72 wide; on narrow screens keep them inside the width.
-  if (narrow && (name === "left" || name === "right")) s.s = Math.min(s.s, (halfW * 0.92) / 0.72);
+  if (narrow && (name === "left" || name === "right" || name === "header")) s.s = Math.min(s.s, (halfW * 0.92) / 0.72);
   s.s *= mul;
   return s;
 }
@@ -114,8 +117,26 @@ const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const SMALL = 0.34;
 
-/** Turn the registry into this frame's `dots` state. Mirrors the prototype's scrollState(). */
+/**
+ * Page-level overrides, tweened by GSAP outside the scroll: `over` 0..1 blends the resolved slot toward a
+ * full-screen slot (the case-study transition); `dim` 0..1 fades the cloud behind long reading text.
+ */
+export const view = { over: 0, dim: 0 };
+const FILL = { x: 0, y: 0, s: 2.3 };
+
+/** Turn the registry into this frame's `dots` state, then apply the page overrides. */
 export function resolve(v: View) {
+  resolveScroll(v);
+  if (view.over > 0) {
+    const t = view.over;
+    dots.scale = lerp(dots.scale, FILL.s, t);
+    dots.offset.x = lerp(dots.offset.x, FILL.x, t);
+    dots.offset.y = lerp(dots.offset.y, FILL.y, t);
+  }
+}
+
+/** Mirrors the prototype's scrollState(). */
+function resolveScroll(v: View) {
   if (!recs.length) return;
   let k = 0;
   for (let i = 1; i < recs.length; i++) if (recs[i].entry > 0) k = i;
@@ -141,8 +162,10 @@ export function resolve(v: View) {
     dots.scale = to.s;
     dots.offset.x = to.x;
     dots.offset.y = to.y;
-    dots.focusMask = cur.focusMask;
-    dots.focusAmount = cur.focusAmount;
+    // A hovered or focused control (e.g. a cited-file chip) overrides the beat's focus.
+    const hovered = hover.mask && hover.id === cur.id;
+    dots.focusMask = hovered ? hover.mask : cur.focusMask;
+    dots.focusAmount = hovered ? 1 : cur.focusAmount;
     dots.phase = -1;
     return;
   }

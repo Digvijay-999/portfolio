@@ -27,3 +27,10 @@ Defaults taken from SPEC "Open decisions" and choices made during the build. New
 | 21 | Proof-row counters are scrubbed by the chapter's beats timeline (`data-count`), not Magic UI's Number Ticker: the registry ticker starts on an in-view spring timer, so in a sticky stage it fires while the proof beat is still hidden, and its server HTML shows 0 | Scrubbed by scroll, readable without JS |
 | 22 | Terminal typing, code cards, pipeline strip, event log and step trackers are small local components scrubbed by the beats timeline, not the registry Terminal/Animated Beam (they run on their own timers) | Motion is scrubbed by scroll, per CLAUDE.md |
 | 23 | Craft rule: no eyebrow label above headings. The hero has no kicker; each chapter's number and tag (SPEC) sit on a meta line under the name | Design skill floor, SPEC kept |
+| 24 | Case-study MDX holds only the prose; title, one line, tag, role, stack, links and metrics come from content/projects.ts (single source). `@next/mdx` has no frontmatter support, and duplicating the data would let it drift | Next 16 MDX guide |
+| 25 | "Next project" plays the morph into the next shape and offers a link; it does not open the page by itself on overscroll | Auto-navigation on scroll hijacks the reader |
+| 26 | Beats fade with opacity only (never visibility) so every beat stays in the accessibility tree; focusing a control in a hidden beat scrolls to that beat | Phase 4 review |
+| 27 | The hover highlight from a cited-file chip is scoped to its own chapter | Phase 4 review |
+| 28 | Case-study transition: `view.over` blends the resolved slot toward a full-screen slot (fill), the route changes under it, the new page settles it. Back reverses to `/#slug`. Lenis is resized on every route change | Phase 5 |
+| 29 | "Solo project" removed from roles: FACTS doesn't say so | Phase 4 review |
+| 30 | CommercePulse's checks panel says "what the tests check (README)" instead of PASS badges | FACTS states a claim, not a run result |
