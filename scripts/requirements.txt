@@ -1,0 +1,10 @@
+# Python deps for the offline shape scripts. Run with uv, e.g.:
+#   uv run --with-requirements scripts/requirements.txt python scripts/shapes/cme.py
+numpy
+pillow
+opencv-python
+onnxruntime
+rembg
+requests
+umap-learn
+sentence-transformers

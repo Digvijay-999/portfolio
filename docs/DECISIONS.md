@@ -1,0 +1,26 @@
+# Decisions and assumptions
+
+Defaults taken from SPEC "Open decisions" and choices made during the build. Newest last.
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | CommercePulse data: synthetic, labelled, seed shown (SPEC default) | SPEC open decision 1 |
+| 2 | GeoRecon: no NTRO data; procedural placeholder terrain until Dig provides a cloud he may publish | SPEC open decision 2, FACTS data caution |
+| 3 | LandSync tag: "SIH 2026 project", not "winner" | SPEC open decision 3, FACTS |
+| 4 | Name: "Codebase Memory Engine" on the site, "ContextForge" on the live-demo button | SPEC open decision 4 |
+| 5 | Location: Pune | SPEC open decision 5 |
+| 6 | CRIEYA: left out entirely | SPEC open decision 6, FACTS |
+| 7 | Hosting: vercel.app | SPEC open decision 7 |
+| 8 | Photo: the current hero.bin is kept, not regenerated | SPEC open decision 8, BUILD_PROMPT |
+| 9 | Resume: the backend version already in public/resume.pdf | SPEC open decision 9 |
+| 10 | Sound: none | SPEC open decision 10 |
+| 11 | Scaffolded into `_scaffold/portfolio` (npm refuses package names starting with `_`); package name is `portfolio` | create-next-app naming rule |
+| 12 | No `src/` dir; `cacheComponents` and `partialPrefetching` turned off | CLAUDE.md expects `app/layout.tsx`; Cache Components keeps hidden routes alive, which would leave the home page's ScrollTriggers running under /work pages |
+| 13 | React and react-dom pinned to exactly 19.3.1 | @react-three/fiber 9.8.2 peer range is `>=19 <19.4`; 19.3.1 is the newest it allows |
+| 14 | Registries `@magicui`, `@aceternity`, `@react-bits` are built into shadcn 4.23.1; components.json needs no `registries` entry | Verified with `npx shadcn@latest view` |
+| 15 | shadcn's `--accent` token is the site accent (#ff6a3d); Tailwind `accent` means orange everywhere | One accent colour, per CLAUDE.md |
+| 16 | CommercePulse is left alone (Dig is finishing it): no clone, pull, build or run, nothing on ports 8000/5173. The shape is a placeholder funnel (`placeholder: true`) until Dig runs the script with `--json` or `--api`. No cohorts keyframe. The chapter uses only FACTS; test counts and Phase 6 are left out | Dig's instruction, 30 Nov 2026 |
+| 17 | Card Spotlight not installed: its reveal effect mounts its own R3F `<Canvas>` (breaks the one-canvas rule). Decision cards get a CSS-only spotlight instead | Registry check, Phase 1 |
+| 18 | Link Preview not installed as-is: it calls api.microlink.io at runtime. Previews use local shape images or are skipped | No third-party calls from visitors' browsers |
+| 19 | ScrollStack and Text Reveal run their own scroll listeners; they are rebuilt small on GSAP ScrollTrigger so Lenis stays the only scroll driver | Scroll → store → useFrame rule |
+| 20 | `@magicui/iphone-15-pro` doesn't exist; `@magicui/iphone` does | Registry check |
