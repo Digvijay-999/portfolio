@@ -1,9 +1,11 @@
-"""Chapter 01 (Codebase Memory Engine): flask's code chunks as a constellation, a question point, 8 beams.
+"""Chapter 01 (Codebase Memory Engine): flask's chunks as islands by repo area, a question star, 8 beams.
 
 Clones Codebase-Memory-Engine and pallets/flask into scripts/.cache/, chunks flask exactly the way CME does
 (its scan/read/chunk functions, copied below), embeds every chunk with all-MiniLM-L6-v2, reduces to 3D with
-UMAP (PCA fallback), gives each chunk a small gaussian cluster of dots, then embeds questions[0] of CME's
-docs/eval/flask_questions.json and draws beams from the question point to its real top-8 chunks.
+UMAP (PCA fallback), and groups the chunks into islands by repo area (src/flask, sansio, json, examples,
+project files, tests) on a ring, keeping each island's own UMAP structure. The question (questions[0] of CME's
+docs/eval/flask_questions.json) is a star in the centre with beams to its real top-8 chunks, drawn large in accent;
+everything else is dim. Island label positions (shape coordinates) go into the JSON.
 Writes public/shapes/cme.bin and public/data/cme.json.
 """
 import json
@@ -142,6 +144,24 @@ def code_lines(c, n=6):
     return [ln.rstrip() for ln in lines[:n]]
 
 
+# Islands: areas of the repo, in ring order. Label = what the site shows.
+AREAS = ["src/flask", "src/flask/sansio", "src/flask/json", "examples", "project files", "tests"]
+
+
+def AREA_OF(path: str) -> str:
+    if path.startswith("src/flask/sansio/"):
+        return "src/flask/sansio"
+    if path.startswith("src/flask/json/"):
+        return "src/flask/json"
+    if path.startswith("src/flask/"):
+        return "src/flask"
+    if path.startswith("tests/"):
+        return "tests"
+    if path.startswith("examples/"):
+        return "examples"
+    return "project files"  # pyproject, README, LICENSE, docs/conf.py
+
+
 def reduce_3d(emb, q):
     try:
         import umap
@@ -173,63 +193,100 @@ def main():
     for r, i in enumerate(top, 1):
         print(f"  {r}. {scores[i]:.3f} {chunks[i]['file']}")
 
-    p3, qp, reduction = reduce_3d(emb, q)
-    # Normalise for display: principal axes (widest spread along x), unit spread per axis, then a soft radial
-    # squash so a few far islands don't shrink the rest when fit() scales to the frame.
-    mu = p3.mean(0)
-    _, _, vt = np.linalg.svd(p3 - mu, full_matrices=False)
-    p3, qp = (p3 - mu) @ vt.T, (qp - mu) @ vt.T
-    sd = p3.std(0)
-    p3, qp = p3 / sd, qp / sd
-
-    def squash(p, r0=2.2):
-        r = np.linalg.norm(p, axis=-1, keepdims=True) + 1e-9
-        return p * (r0 * np.tanh(r / r0) / r)
-
-    p3, qp = squash(p3) / 2.2, squash(qp) / 2.2
-    print("beam lengths:", np.round(np.linalg.norm(p3[top] - qp, axis=1), 3))
-
-    rng = np.random.default_rng(7)
+    p3, _, reduction = reduce_3d(emb, q)
     n = len(chunks)
-    n_query, n_beam = 5, 40
-    n_cluster = N_POINTS - n_query - 8 * n_beam
-    # cluster size scales mildly with chunk length (largest-remainder split of the budget)
-    w = np.sqrt([len(c["raw"]) for c in chunks])
-    share = w / w.sum() * n_cluster
-    counts = np.floor(share).astype(int)
-    counts[np.argsort(share - counts)[::-1][: n_cluster - counts.sum()]] += 1
-
     rank = np.zeros(n, int)
     rank[top] = np.arange(1, 9)
+    rng = np.random.default_rng(7)
+
+    # ---- Islands: one per area of the repo, spaced on a ring; UMAP structure kept inside each island.
+    area = np.array([AREA_OF(c["file"]) for c in chunks])
+    names = [a for a in AREAS if (area == a).any()]
+    m = len(names)
+    centre_xy, radius, local = {}, {}, np.zeros((n, 3))
+    for k, a in enumerate(names):
+        idx = np.where(area == a)[0]
+        ang = np.pi / 2 - 2 * np.pi * k / m
+        centre_xy[a] = np.array([1.05 * np.cos(ang), 0.82 * np.sin(ang)])
+        radius[a] = 0.11 + 0.2 * np.sqrt(len(idx) / 336)
+        loc = p3[idx] - p3[idx].mean(0)
+        if len(idx) > 2:  # this island's own principal axes, so it spreads flat toward the viewer
+            _, _, vt = np.linalg.svd(loc, full_matrices=False)
+            loc = loc @ vt.T
+        r = np.linalg.norm(loc[:, :2], axis=1)
+        loc *= radius[a] / max(np.percentile(r, 85), 1e-6)
+        loc[:, :2] *= np.minimum(1, (1.15 * radius[a]) / np.maximum(np.linalg.norm(loc[:, :2], axis=1), 1e-9))[:, None]
+        loc[:, 2] *= 0.25
+        local[idx] = loc
+    # The retrieved chunks sit close together in embedding space. Each stays in its own island, but they fan out
+    # along the island's inner edge (facing the question) so 8 beams land on 8 distinct points.
+    for a in names:
+        t_idx = [i for i in top if area[i] == a]
+        if not t_idx:
+            continue
+        inward = np.arctan2(-centre_xy[a][1], -centre_xy[a][0])
+        spread = np.linspace(-1, 1, len(t_idx)) * (1.45 if len(t_idx) > 1 else 0)
+        for i, sp in zip(t_idx, spread):
+            ang = inward + sp
+            local[i, :2] = 0.85 * radius[a] * np.array([np.cos(ang), np.sin(ang)])
+    centre = np.array([np.r_[centre_xy[a], 0] for a in area])
+    p = centre + local
+
+    # ---- Dot budget: the question star, 8 beams, the 8 retrieved chunks (large), everything else (dim).
+    n_star, n_halo, n_beam, n_top, n_big = 6, 120, 45, 150, 4
+    n_rest = N_POINTS - n_star - n_halo - 8 * n_beam - 8 * (n_top + n_big)
+    others = np.where(rank == 0)[0]
+    w = np.sqrt([len(chunks[i]["raw"]) for i in others])
+    share = w / w.sum() * n_rest
+    counts = np.floor(share).astype(int)
+    counts[np.argsort(share - counts)[::-1][: n_rest - counts.sum()]] += 1
+
     pos, lum, flags = [], [], []
-    for i in range(n):
-        k = counts[i]
-        sigma = 0.009 * (1 + 0.6 * (counts[i] / counts.mean() - 1))
-        pts = p3[i] + rng.normal(0, sigma, (k, 3))
-        pos.append(pts)
-        if rank[i]:
-            lum.append(rng.uniform(0.5, 0.75, k))
-            flags.append(np.full(k, group_flag(rank[i])))
-        else:
-            lum.append(rng.uniform(0.1, 0.26, k))
-            flags.append(np.zeros(k))
-    # the question: one bright point
-    pos.append(qp + rng.normal(0, 0.004, (n_query, 3)))
-    lum.append(np.ones(n_query))
-    flags.append(np.full(n_query, ACCENT_BIG))
-    # 8 beams, query point -> each top chunk centre
-    t = (np.arange(n_beam) + 0.5) / n_beam
+    for i, k in zip(others, counts):
+        pos.append(p[i] + rng.normal(0, 0.013, (k, 3)))
+        lum.append(rng.uniform(0.0, 0.08, k))  # renders at roughly a third of the retrieved chunks' brightness
+        flags.append(np.zeros(k))
+    for r, i in enumerate(top, 1):
+        pos.append(p[i] + rng.normal(0, 0.02, (n_top, 3)))
+        lum.append(rng.uniform(0.75, 1.0, n_top))
+        flags.append(np.full(n_top, ACCENT_SMALL | group_flag(r)))
+        pos.append(p[i] + rng.normal(0, 0.004, (n_big, 3)))
+        lum.append(np.ones(n_big))
+        flags.append(np.full(n_big, ACCENT_BIG | group_flag(r)))
+    # the question: a bright star in the centre
+    pos.append(rng.normal(0, 0.004, (n_star, 3)))
+    lum.append(np.ones(n_star))
+    flags.append(np.full(n_star, ACCENT_BIG))
+    pos.append(rng.normal(0, 0.03, (n_halo, 3)) * [1, 1, 0.3])
+    lum.append(rng.uniform(0.6, 1.0, n_halo))
+    flags.append(np.full(n_halo, ACCENT_SMALL))
+    # 8 clean beams from the star to each retrieved chunk
+    t = 0.06 + 0.88 * (np.arange(n_beam) + 0.5) / n_beam
     for i in top:
-        pos.append(qp + t[:, None] * (p3[i] - qp) + rng.normal(0, 0.002, (n_beam, 3)))
-        lum.append(np.full(n_beam, 0.9))
+        pos.append(t[:, None] * p[i] + rng.normal(0, 0.0015, (n_beam, 3)))
+        lum.append(np.full(n_beam, 0.85))
         flags.append(np.full(n_beam, ACCENT_SMALL | group_flag(9)))
 
-    pos = dotsfile.fit(np.concatenate(pos), 0.72, 0.6)
+    raw = np.concatenate(pos)
+    pos = dotsfile.fit(raw, 0.72, 0.6)
+    # Same transform for the label anchors (fit centres x/y on the bounding box, then scales uniformly).
+    lo, hi = raw[:, :2].min(0), raw[:, :2].max(0)
+    mid = (lo + hi) / 2
+    kscale = pos[0, 0] / (raw[0, 0] - mid[0]) if raw[0, 0] != mid[0] else pos[1, 0] / (raw[1, 0] - mid[0])
     zmax = np.abs(pos[:, 2]).max()
     if zmax > 0.45:
         pos[:, 2] *= 0.45 / zmax
     lum, flags = np.concatenate(lum), np.concatenate(flags).astype(np.uint8)
-    assert len(pos) == N_POINTS and (flags & ACCENT_BIG).sum() == n_query
+    assert len(pos) == N_POINTS and (flags & ACCENT_BIG).sum() == n_star + 8 * n_big
+
+    islands = []
+    for a in names:
+        c = centre_xy[a]
+        out = c / np.linalg.norm(c)
+        anchor = (c + out * (radius[a] + 0.07) - mid) * kscale
+        align = "start" if anchor[0] > 0.08 else "end" if anchor[0] < -0.08 else "middle"
+        islands.append({"name": a, "chunks": int((area == a).sum()), "x": round(float(anchor[0]), 4),
+                        "y": round(float(anchor[1]), 4), "align": align})
     dotsfile.write(OUT_BIN, pos, lum, flags)
 
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
@@ -243,6 +300,7 @@ def main():
         "chunk_count": n,
         "model": "all-MiniLM-L6-v2",
         "reduction": reduction,
+        "islands": islands,
         "top": [{"rank": r, "file": chunks[i]["file"], "score": round(float(scores[i]), 3),
                  "lines": code_lines(chunks[i])} for r, i in enumerate(top, 1)],
     }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

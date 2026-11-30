@@ -2,12 +2,11 @@
 
 export const site = {
   name: "Digvijay Patil",
-  short: "Dig",
   role: "Full-stack developer · backend focus",
   heroLine: "Full-stack developer with a backend focus. I also build GenAI and data systems.",
   location: "Pune, Maharashtra, India",
   timezone: "Asia/Kolkata",
-  email: "digvijay.patil.s.116@kalvium.community",
+  email: "dypatil2007@gmail.com",
   links: {
     github: "https://github.com/Digvijay-999",
     linkedin: "https://www.linkedin.com/in/digvijay-patil-732035379",

@@ -35,7 +35,7 @@ const stack: [string, string, string][] = [
 
 const credits: [string, string][] = [
   ["The dot cloud and morph shader", "Written for this site, ported from its own WebGL2 prototype."],
-  ["The portrait", "Dig's photo, cut out with rembg (u2net_human_seg, MIT) and lifted to 3D with Depth Anything V2 Small (Apache-2.0)."],
+  ["The portrait", "Digvijay Patil's photo, cut out with rembg (u2net_human_seg, MIT) and lifted to 3D with Depth Anything V2 Small (Apache-2.0)."],
   ["Codebase Memory Engine's shape", "pallets/flask (BSD-3-Clause) chunked by the project's own chunker and embedded with all-MiniLM-L6-v2 (Apache-2.0), reduced with UMAP (BSD-3-Clause)."],
   ["LandSync's shape", "The synthetic Pune Haveli demo parcels from the LandSync repository."],
   ["Component ideas", "Number Ticker, Terminal, Text Reveal, Scroll Progress and Dock (Magic UI, MIT); Card Spotlight and Timeline (Aceternity). The ideas were rebuilt small for this site and scrubbed by scroll; no registry code ships."],

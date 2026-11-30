@@ -25,7 +25,7 @@ dashboard screenshot, cohorts keyframe.
 | Shape | Status | Source |
 |---|---|---|
 | hero | Real | Dig's photo through make_hero.py (not regenerated) |
-| cme | Real | flask (commit 49943b5) chunked by CME's own chunker, all-MiniLM-L6-v2, UMAP; real top 8 for `questions[0]` of CME's flask eval set. **944 chunks at flask HEAD** vs the README's 941 (flask has moved since); the proof row quotes the README's 941, the shape caption says 944 at that commit |
+| cme | Real | flask (commit 49943b5) chunked by CME's own chunker, all-MiniLM-L6-v2, UMAP inside 6 islands by repo area (src/flask, sansio, json, examples, project files, tests); the 8 retrieved chunks are fanned along their island's inner edge so each beam lands on its own point; real top 8 for `questions[0]` of CME's flask eval set. **944 chunks at flask HEAD** vs the README's 941 (flask has moved since); the proof row quotes the README's 941, the shape caption says 944 at that commit |
 | commercepulse | **Placeholder** (sample numbers 1000 → 640 → 230 → 120 → 70) | See the re-run command above |
 | tasklane, tasklane-timeline | Real stage names (FACTS), drawn diagram | scripts/shapes/tasklane.py |
 | georecon | **Placeholder** procedural terrain and path | Needs a point cloud Dig may publish, see below |
@@ -62,6 +62,7 @@ Left out of the site until Dig adds them to docs/FACTS.md (or provides the file)
 | Project dates | /work headers | No start/end dates in FACTS or READMEs, so the headers show none |
 | About: Dig's own three sentences | components/about/About.tsx (`ABOUT`) | Drafted from FACTS until Dig writes them |
 | Resend key for the contact form | `.env.local` / Vercel env: RESEND_API_KEY, CONTACT_TO_EMAIL (optional CONTACT_FROM_EMAIL) | Without them the form is hidden; the email and links still show. Rebuild after setting |
+| Resume email | public/resume.pdf | The PDF still shows the old address (digvijay.patil.s.116@kalvium.community); the site now uses dypatil2007@gmail.com. Replace the PDF |
 | CME answer text | Chapter 01 beat 4 | No real answer text is recorded, so the beat shows the cited files only (no invented answer) |
 | App screenshots (StageSync phone screens, Stucart storefront pages, CME, DocuMind, Tasklane dashboard) | Chapter beats, /work proof | Beats keep their text and drop the media |
 | Videos: Tasklane recovery-demo recording | Chapter 03 links, /work/tasklane | Not linked until a URL exists |

@@ -3,6 +3,7 @@
 import Chapter, { type Beat } from "@/components/Chapter";
 import type { Project } from "@/content/projects";
 import { ChapterHeader } from "./parts";
+import IslandLabels from "./IslandLabels";
 
 const FLIGHT = "M -20 70 C 160 20, 300 120, 480 60 S 760 18, 1020 80";
 
@@ -46,7 +47,7 @@ export default function ProjectChapter({
       header={<ChapterHeader project={project} sample={sample} />}
       beats={beats}
       track={geo}
-      stage={geo ? <GeoStage /> : undefined}
+      stage={geo ? <GeoStage /> : project.slug === "codebase-memory-engine" ? <IslandLabels /> : undefined}
       timeline={
         geo
           ? (tl, q) => {

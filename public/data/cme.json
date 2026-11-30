@@ -7,6 +7,50 @@
   "chunk_count": 944,
   "model": "all-MiniLM-L6-v2",
   "reduction": "umap",
+  "islands": [
+    {
+      "name": "src/flask",
+      "chunks": 336,
+      "x": 0.0261,
+      "y": 0.6371,
+      "align": "middle"
+    },
+    {
+      "name": "src/flask/sansio",
+      "chunks": 141,
+      "x": 0.6854,
+      "y": 0.2704,
+      "align": "start"
+    },
+    {
+      "name": "src/flask/json",
+      "chunks": 33,
+      "x": 0.6517,
+      "y": -0.3089,
+      "align": "start"
+    },
+    {
+      "name": "examples",
+      "chunks": 71,
+      "x": 0.0261,
+      "y": -0.631,
+      "align": "middle"
+    },
+    {
+      "name": "project files",
+      "chunks": 20,
+      "x": -0.5924,
+      "y": -0.3057,
+      "align": "end"
+    },
+    {
+      "name": "tests",
+      "chunks": 343,
+      "x": -0.6697,
+      "y": 0.2869,
+      "align": "end"
+    }
+  ],
   "top": [
     {
       "rank": 1,

@@ -23,7 +23,7 @@ function PuneTime() {
   return <span className="tabular">{time ? `${time} in Pune` : "Pune, India"}</span>;
 }
 
-/** Goodbye: the starfield gathers back into Dig, smaller, beside a sign-off. Pulling past the end drifts the dots apart. */
+/** Goodbye: the starfield gathers back into Digvijay, smaller, beside a sign-off. Pulling past the end drifts the dots apart. */
 export default function Footer() {
   const inner = useRef<HTMLDivElement>(null);
 

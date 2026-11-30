@@ -20,6 +20,8 @@ export const dots = {
   focusAmount: 0,
   /** 0..1, multiplies brightness (reduced-motion fades). */
   opacity: 1,
+  /** Current yaw/pitch of the cloud (mouse turn + idle sway), for HTML pinned to the canvas. */
+  rot: { x: 0, y: 0 },
   /** Extra outward drift (goodbye footer overscroll, 404). */
   spread: 0,
   /** Transition phase for debugging: -1 settled, 0 shrink, 1 morph, 2 grow, 3 settle. */

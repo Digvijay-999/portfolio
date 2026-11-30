@@ -5,9 +5,9 @@ import Experience from "./Experience";
 import Skills from "./Skills";
 import Contributions from "./Contributions";
 
-// Drafted from FACTS only; Dig's own three sentences replace these when he writes them (docs/STATUS.md).
+// Drafted from FACTS only; replace with Digvijay's own three sentences (docs/STATUS.md).
 const ABOUT = [
-  "I'm Dig, a full-stack developer in Pune with a backend focus.",
+  "I'm Digvijay Patil, a full-stack developer in Pune with a backend focus.",
   "I build backends, GenAI and data systems, and I measure them: hit rates, timings and test counts.",
   "The eight projects above show the work better than a list of skills could.",
 ];

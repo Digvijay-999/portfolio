@@ -6,7 +6,7 @@ import { dots, registerChapter, unregisterChapter, view } from "@/lib/dots/store
 
 gsap.registerPlugin(useGSAP);
 
-/** 404: the dots scatter, then slowly re-form into Dig. */
+/** 404: the dots scatter, then slowly re-form into Digvijay. */
 export default function Regather() {
   useGSAP(() => {
     const rec = registerChapter({ id: "not-found", order: 0, shapes: ["hero"], slot: "hero", entry: 1 });

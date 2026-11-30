@@ -73,6 +73,9 @@ export default function CommandPalette() {
           <Command.Item value="top home" onSelect={() => run(() => goTo("#top"))} className={itemCls}>Top</Command.Item>
           <Command.Item value="about experience skills" onSelect={() => run(() => goTo("#about"))} className={itemCls}>About, experience, skills</Command.Item>
           <Command.Item value="contact email" onSelect={() => run(() => goTo("#contact"))} className={itemCls}>Contact</Command.Item>
+          <Command.Item value={`email ${site.email}`} onSelect={() => run(() => (window.location.href = `mailto:${site.email}`))} className={itemCls}>
+            Email {site.email}
+          </Command.Item>
           <Command.Item value="resume pdf" onSelect={() => run(() => window.open(site.links.resume, "_blank", "noopener,noreferrer"))} className={itemCls}>Resume (PDF)</Command.Item>
           <Command.Item value="github" onSelect={() => run(() => window.open(site.links.github, "_blank", "noopener,noreferrer"))} className={itemCls}>GitHub</Command.Item>
           <Command.Item value="linkedin" onSelect={() => run(() => window.open(site.links.linkedin, "_blank", "noopener,noreferrer"))} className={itemCls}>LinkedIn</Command.Item>

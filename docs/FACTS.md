@@ -6,10 +6,10 @@ leave the slot out of the UI (do not render "TODO" or a fake value) and list it 
 
 ## Person
 
-- Name: Digvijay Patil. Goes by Dig.
+- Name: Digvijay Patil. The site always uses the full name ("Dig" only in casual copy, if any).
 - Role line: Full-stack developer, backend focus (resume: "Full Stack Developer (Backend)"). Also builds GenAI and data systems.
 - Location: Pune, Maharashtra, India.
-- Email: digvijay.patil.s.116@kalvium.community
+- Email: dypatil2007@gmail.com
 - GitHub: https://github.com/Digvijay-999
 - LinkedIn: https://www.linkedin.com/in/digvijay-patil-732035379
 - LeetCode: https://leetcode.com/u/diggu__99/

@@ -24,7 +24,8 @@ function cmeBeats(p: Project): Beat[] {
         <>
           <BeatText title="Ask the codebase">
             The dots are flask&apos;s source: {cme.chunk_count} chunks at commit {cme.commit}, embedded with{" "}
-            {cme.model} and laid out in 3D. Every chunk starts with its file path and the symbols it defines.
+            {cme.model}, one island per part of the repo. Every chunk starts with its file path and the symbols it
+            defines.
           </BeatText>
           <Panel label="question 1 of the 10-question flask eval">
             <p className="font-mono text-[12.5px] leading-relaxed text-ink">
@@ -42,8 +43,9 @@ function cmeBeats(p: Project): Beat[] {
       spec: { focus: range(1, 9) },
       content: (
         <BeatText title="Eight beams, eight chunks">
-          The question becomes a point in the same space. ChromaDB returns the 8 nearest chunks, and the beams fire
-          to them. These are the real top 8 for this question, computed with the same model.
+          The question is the star in the middle. CME answers from the 8 most relevant chunks, and the beams fire
+          to them: six in src/flask, one in sansio, one in tests. These are the real top 8 for this question,
+          computed with the same model.
         </BeatText>
       ),
     },

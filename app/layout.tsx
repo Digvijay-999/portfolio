@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Digvijay Patil · Full-stack developer",
   description:
-    "Digvijay Patil (Dig): full-stack developer with a backend focus, building GenAI and data systems. Pune, India.",
+    "Digvijay Patil: full-stack developer with a backend focus, building GenAI and data systems. Pune, India.",
 };
 
 export const viewport: Viewport = {
