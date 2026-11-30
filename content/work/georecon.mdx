@@ -1,0 +1,56 @@
+## The problem
+
+Smart India Hackathon 2026 set problem statement PS 26158 (NTRO), and our team, Not So Clueless, answered it with GeoRecon AI: one pass of drone video in, a georeferenced 3D model and measurements out. Video is hard input for 3D reconstruction. Frames blur and repeat, cars and people move through the scene, and pixels alone carry no scale or map position.
+
+## What I built
+
+GeoRecon AI was a team project by Not So Clueless, and it was an SIH internal winner. My part was the 3D reconstruction pipeline: from the drone video and its DJI telemetry to a georeferenced model and its outputs.
+
+It picks keyframes, masks moving objects, reconstructs the scene with one of two engines and fits the result onto map coordinates. The outputs are a point cloud (LAS, PLY), a mesh (OBJ, GLB), a DSM, an orthophoto, and a web viewer with tools for distance, area, height and elevation profiles. Three presets (fast, balanced, accurate) trade speed for detail.
+
+## Architecture
+
+Each stage writes into the job's own workspace, so the next stage, or a rerun, can pick up from there.
+
+<Architecture
+  steps={[
+    { name: "Video and telemetry", note: "Drone video plus DJI SRT or CSV" },
+    { name: "Keyframes", note: "Laplacian sharpness and optical flow pick frames" },
+    { name: "Mask moving objects", note: "YOLOv8 masks vehicles and pedestrians" },
+    { name: "Reconstruction", note: "OpenDroneMap 3.6.2, or native engine on COLMAP" },
+    { name: "Georeferencing", note: "RANSAC similarity fit, Umeyama Sim(3)" },
+    { name: "Outputs and viewer", note: "LAS, PLY, OBJ, GLB, DSM, orthophoto" },
+  ]}
+/>
+
+## Three decisions
+
+<Decision
+  choice="Two reconstruction engines: OpenDroneMap 3.6.2 in Docker and a native engine on COLMAP"
+  alternative="Committing to a single engine"
+  why="OpenDroneMap brings dense stereo, meshing, texturing, DSM and orthophoto. The native engine runs locally on GPU or CPU and adds YOLOv8 masking and Sim(3) georeferencing."
+/>
+
+<Decision
+  choice="When there is no telemetry, keep an unscaled local coordinate space and say so"
+  alternative="Guessing a scale or position for the model"
+  why="With GPS telemetry the model is placed in local East-North-Up meters and a standard UTM CRS. Without it, the output is marked georeferenced: false, so nobody measures a model that has no real scale."
+/>
+
+<Decision
+  choice="Remesh by reusing the existing structure-from-motion features and dense clouds"
+  alternative="Rerunning the whole pipeline to change mesh settings"
+  why="Changing meshing depth and vertex count takes about 5 to 9 minutes this way, instead of repeating 40+ minutes of matching."
+/>
+
+## Proof
+
+<Proof />
+
+The tests cover the backend pipeline, the math transforms and the API endpoints.
+
+## Limits and next steps
+
+- Without drone telemetry the model is unscaled and not georeferenced.
+- The OpenDroneMap engine needs Docker with at least 8 GB of memory; the accurate preset on 4K video needs 12 GB or more.
+- It runs locally with a FastAPI backend and a React console.

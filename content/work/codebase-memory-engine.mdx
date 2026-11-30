@@ -1,0 +1,59 @@
+## The problem
+
+Reading an unfamiliar repository takes time, and most questions about it are small: where is routing set up, what calls this function. A chat model that has not seen the code can only guess. I wanted answers that come from the repository itself and say which files they used, so you can check them.
+
+## What I built
+
+ContextForge, a web app where you paste a public GitHub URL and then ask questions about that repository. It clones the repo, splits the code into chunks, embeds them and answers from the 8 most relevant chunks, listing the files it used. Each repository's index is kept separate, so answers only draw on the repository you picked.
+
+It can also write an architecture report or a README for the repository, exportable as Markdown. It runs live on a 1 GB Azure VM behind Caddy and nginx.
+
+## Architecture
+
+A request passes through Caddy and nginx to FastAPI, which either indexes a repository, answers a question from its chunks, or writes a whole-repo report.
+
+<Architecture
+  steps={[
+    { name: "Caddy and nginx", note: "HTTPS, HSTS, CSP, React app, /api proxy" },
+    { name: "Shallow clone", note: "github.com URLs only, size-checked" },
+    { name: "Scan and chunk", note: "800 chars, header with path and symbols" },
+    { name: "Embed on CPU", note: "all-MiniLM-L6-v2 on ONNX Runtime, 384 dimensions" },
+    { name: "ChromaDB", note: "One collection, chunks tagged by repo" },
+    { name: "Retrieve top 8", note: "Nearest chunks for this repo, plus README start" },
+    { name: "Answer via OpenRouter", note: "Primary model with fallbacks, cites files" },
+    { name: "Docs report", note: "Skips retrieval, reads key files directly" },
+  ]}
+/>
+
+## Three decisions
+
+<Decision
+  choice="Start every chunk with its file path and the names of the functions and classes in it, and answer from 8 chunks"
+  alternative="Bare 800-character windows and 5 chunks per answer"
+  why="On 10 flask questions the top-5 hit rate went from 7/10 to 9/10 and the top-10 from 8/10 to 10/10."
+/>
+
+<Decision
+  choice="For the Docs report, skip retrieval and send the README, entry points and most-imported modules to a faster model with reasoning off"
+  alternative="Running whole-repo prompts through the same model as chat"
+  why="The report timed out in the UI at 129 s because of the model's token throughput. After the change it takes 10 to 32 s."
+/>
+
+<Decision
+  choice="One total deadline around every LLM call, including the retry and the fallback models"
+  alternative="The SDK timeout, which only covered single reads"
+  why="A slow response plus a retry and fallbacks could outlast the browser. Now chat stops at 60 s and reports at 85 s, the upstream request is cancelled and the API returns 504 before the browser gives up."
+/>
+
+## Proof
+
+<Proof />
+
+A retrieval hit means one of the top k chunks overlaps the body of a function that answers the question, located with Python's `ast`. Indexing was timed on the live 1 GB VM: express went from 626 s to 87 s once the embedding batch dropped from 64 to 8, because the larger batch made the VM swap. The 70 backend tests run with no network and fake embeddings, and CI runs them on every push.
+
+## Limits and next steps
+
+- Answer time depends on the free models on OpenRouter and changes from day to day.
+- The demo server only indexes repositories up to 300 files and 1 MB, to fit in 1 GB of RAM.
+- There is no login. The public demo is protected only by rate limits and a daily cap on LLM calls.
+- Answers arrive all at once. Next: stream answers token by token, split code on functions and classes instead of fixed windows, and pull new commits when a repository is re-indexed.

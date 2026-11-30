@@ -1,0 +1,54 @@
+## The problem
+
+A funnel chart is only useful if you can trust the numbers on it. Raw events (page views, add-to-carts, checkouts, purchases) pass through several layers before they reach a dashboard, and any layer can drop or double rows without anyone noticing. I wanted every metric to be tested and checked against the raw data, layer by layer.
+
+## What I built
+
+CommercePulse turns raw e-commerce events into tested business metrics. A Python and NumPy generator produces the events, dbt models on DuckDB turn them into metrics, a read-only FastAPI serves them, and a React and TypeScript dashboard shows them.
+
+All the data is synthetic. By default the generator uses seed 20261124 and makes 20,000 users, 120,000 sessions and 180 days of events from 2026-05-01. The funnel endpoint, `GET /api/v1/funnel`, returns the sessions that reached each step (view_item, add_to_cart, begin_checkout, purchase), with each step's rate of all sessions and its rate from the previous step.
+
+## Architecture
+
+Each layer hands the next a file or a table, and a reconciliation check compares counts and revenue at every layer.
+
+<Architecture
+  steps={[
+    { name: "Synthetic events", note: "Python and NumPy, seed 20261124" },
+    { name: "Parquet and manifest", note: "Event files plus manifest.json" },
+    { name: "dbt on DuckDB", note: "Models and tests build the metrics" },
+    { name: "Read-only FastAPI", note: "Serves metrics under /api/v1" },
+    { name: "React dashboard", note: "TypeScript, reads only from the API" },
+  ]}
+/>
+
+## Three decisions
+
+<Decision
+  choice="Synthetic events from a seeded generator"
+  alternative="Real or scraped store data"
+  why="The same seed gives the same events, so every number can be regenerated and checked, and the data is labeled synthetic rather than passed off as a real store."
+/>
+
+<Decision
+  choice="Define the metrics as dbt models with tests on DuckDB"
+  alternative="Computing the metrics inside the API code"
+  why="The metrics live in SQL models that are tested before the API ever reads them, and the API stays read-only."
+/>
+
+<Decision
+  choice="API tests that compare every number with independent SQL"
+  alternative="Trusting the models once their own tests pass"
+  why="A second, separate query has to agree with each number the API returns, and reconciliation checks counts and revenue at every layer."
+/>
+
+## Proof
+
+<Proof />
+
+The sizes above are the generator's defaults. The API tests prove every number equals independent SQL, and reconciliation checks counts and revenue at every layer.
+
+## Limits and next steps
+
+- The data is synthetic. The metrics describe a generated store, not a real one.
+- The API is read-only: the dashboard shows metrics but cannot change them.

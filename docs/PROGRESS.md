@@ -20,13 +20,13 @@ Tick items as they finish. A new session continues from the first unticked item.
 - [x] All validated with dotsfile.py, previews rendered, committed
 
 ## Phase 4: Home page
-- [ ] content/projects.ts and content/site.ts from FACTS
-- [ ] Hero  - [ ] 01  - [ ] 02  - [ ] 03  - [ ] 04 (sideways)  - [ ] 05  - [ ] 06  - [ ] 07  - [ ] 08
-- [ ] Dock, ⌘K palette, scroll progress, phone layout
-- [ ] Screenshots checked, reviewed, committed
+- [x] content/projects.ts and content/site.ts from FACTS
+- [x] Hero  - [x] 01  - [x] 02  - [x] 03  - [x] 04 (sideways)  - [x] 05  - [x] 06  - [x] 07  - [x] 08
+- [x] Dock, ⌘K palette, scroll progress, phone layout
+- [x] Screenshots checked, reviewed, committed
 
 ## Phase 5: /work pages
-- [ ] Eight MDX case studies  - [ ] Template and diagrams  - [ ] Transition  - [ ] Metadata and share images, committed
+- [x] Eight MDX case studies  - [x] Template and diagrams  - [x] Transition  - [x] Metadata and share images, committed
 
 ## Phase 6: About to goodbye
 - [ ] About, experience, skills, GitHub calendar  - [ ] Contact  - [ ] Goodbye footer  - [ ] Colophon, 404, committed

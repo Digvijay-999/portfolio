@@ -1,0 +1,62 @@
+## The problem
+
+Land information is split across cadastral surveys, municipal revenue registries and drone captures. Each source has its own schema and projection, boundaries drift between them, and ownership records disagree. The usual fix is a bulk overwrite or a naive schema mapping, which leaves overlaps, loses data and produces boundaries nobody can explain. There is no single record anyone can defend.
+
+## What I built
+
+LandSync AI is our Smart India Hackathon 2026 entry for problem statement PS 26013, built by team Not So Clueless. It takes several parcel datasets for the same area and turns them into one unified land record, through a 14-stage harmonisation pipeline on PostGIS.
+
+- Parcels are matched on four signals: spatial IoU, Hausdorff distance, centroid proximity and Levenshtein name similarity. Every match gets an explainable confidence score.
+- Contested parcels go to a human review queue. Nothing disputed is resolved silently.
+- The unified record is split into active parcels and quarantined ones, and every record traces back to its sources through a W3C PROV-O audit trail.
+- A LangGraph copilot answers questions about the data from the database, without writing to it.
+
+## Architecture
+
+A React 18 and Vite map interface talks to a FastAPI backend that runs the 14 stages against PostgreSQL with PostGIS, with a read-only LangGraph assistant beside it.
+
+<Architecture
+  steps={[
+    { name: "Ingest and profile", note: "GeoJSON, Shapefiles, GeoPackages, CSV; geometry health checks" },
+    { name: "Normalise", note: "One projection, EPSG:4326, and one attribute schema" },
+    { name: "Candidate pairs", note: "GiST spatial index pairs neighbouring parcels" },
+    { name: "Feature matching", note: "IoU, Hausdorff, centroid distance, name similarity" },
+    { name: "Conflicts and validation", note: "Boundary, area and land-use disputes flagged" },
+    { name: "Confidence scores", note: "Weighted, explainable score from 0 to 1" },
+    { name: "Human review", note: "Reviewer accepts a source, merges or quarantines" },
+    { name: "Unified record", note: "Active and quarantined parcels, PROV-O lineage, exports" },
+  ]}
+/>
+
+## Three decisions
+
+<Decision
+  choice="Geometry work in PostGIS"
+  alternative="Euclidean approximations in application code"
+  why="Land boundaries need exact reprojection and spherical distances. PostGIS gives both, plus native GiST spatial indexing."
+/>
+
+<Decision
+  choice="Human review decisions override the algorithm"
+  alternative="Auto-resolving disputes by highest confidence"
+  why="Land ownership has legal and financial weight. An algorithm should never silently rewrite a disputed boundary, so unresolved parcels are quarantined instead."
+/>
+
+<Decision
+  choice="A read-only copilot grounded in database rows"
+  alternative="An LLM free to answer from its own knowledge or change data"
+  why="Language models can invent plausible coordinates. The copilot only retrieves and summarises facts from PostGIS tables and never modifies data."
+/>
+
+## Proof
+
+<Proof />
+
+The numbers come from the Pune Haveli demo project in the README: all 14 stages completed on two ingested datasets, ending in 24 active and 6 quarantined unified records. The backend suite runs with pytest inside the Docker container.
+
+## Limits and next steps
+
+- It runs in an open, single-tenant mode. JWT authentication and role-based access are on the roadmap.
+- Pipeline runs use FastAPI background tasks. Very large municipal datasets would need a distributed Celery and Redis queue.
+- Exports are written to local volume storage, not to cloud object storage.
+- Batch actions in the human review queue are still to come.

@@ -1,0 +1,59 @@
+## The problem
+
+Students on one campus keep buying and selling the same things: textbooks, electronics, stationery and dorm essentials. Stucart gives them one marketplace to buy, sell, exchange or donate them, with listings checked before they go live.
+
+## What I built
+
+Stucart is a team project by Team DAO. I built the storefront frontend, and only that.
+
+- **My part:** 11 of the 14 storefront pages, including catalog, product, cart, wishlist, sell and auth, in Next.js 16 and TypeScript. A UI library of 25 components (forms, filters, gallery, cart, navigation) that teammates reused on their pages. Responsive layouts, a mobile bottom nav, and Framer Motion variants that honour reduced motion.
+- **The team's work, not mine:** accounts and roles, listing verification, live stock alerts and the admin console, along with the API and database behind them.
+
+## Architecture
+
+Pages call the team's API through a middleware layer, the API runs services and repositories over PostgreSQL, and a separate WebSocket server pushes stock alerts.
+
+<Architecture
+  steps={[
+    { name: "Storefront pages", note: "Mine: Next.js App Router, React 19, TypeScript" },
+    { name: "Component library", note: "Mine: 25 components shared across pages" },
+    { name: "Middleware", note: "Team: rate limiting, then JWT and role checks" },
+    { name: "API routes", note: "Team: auth, products, cart, exchange, verification, admin" },
+    { name: "Services and repositories", note: "Team: business logic over Prisma" },
+    { name: "PostgreSQL", note: "Team: Prisma ORM 7" },
+    { name: "Stock alerts", note: "Team: WebSocket job checks wishlists every 30 seconds" },
+  ]}
+/>
+
+## Three decisions
+
+<Decision
+  choice="One shared library of 25 components"
+  alternative="Components written page by page"
+  why="Forms, filters, gallery, cart and navigation were built once and reused on teammates' pages, so pages by different people share the same pieces."
+/>
+
+<Decision
+  choice="Motion defined as Framer Motion variants that honour reduced motion"
+  alternative="Animations that always play"
+  why="Defining the motion once as variants meant reduced motion could be honoured in one place instead of page by page."
+/>
+
+<Decision
+  choice="A bottom nav on mobile"
+  alternative="The desktop navigation squeezed onto a phone"
+  why="The layouts are responsive, and on small screens the main storefront pages sit in a bottom nav."
+/>
+
+## Proof
+
+<Proof />
+
+Both numbers come from my resume. The test scripts in the README cover the team's backend (stock-status changes and RBAC with JWT), not my pages.
+
+## Limits and next steps
+
+- No payments yet. A Stripe or Razorpay integration is on the team's roadmap.
+- Listing images aren't stored in object storage yet.
+- Stock alerts only reach students connected over WebSocket. Push notifications are planned.
+- The README lists no frontend tests.

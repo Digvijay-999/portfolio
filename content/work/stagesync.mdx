@@ -1,0 +1,57 @@
+## The problem
+
+Regional theatre teams run productions through group chats, spreadsheets, phone calls and scattered documents. Schedule changes get missed. Two productions book the same venue, or one actor ends up in two rehearsals at once. Nobody has one place to see the cast, the auditions and the week ahead.
+
+## What I built
+
+StageSync is a team project by Team Shiny: a Flutter app for directors and cast members that brings productions, casting, auditions, schedules and venues into one place, with real-time updates. We split it by layer.
+
+- **My part, backend and Firebase lead:** authentication, the Firestore data model and the repositories over it, Firebase Storage, real-time sync and the Firestore security rules.
+- **Kanishka**, frontend and UI lead: the Flutter screens, reusable widgets, navigation and design system.
+- **Yashraj**, features, integration and QA lead: scheduling, auditions, venue and cast conflict detection, integration and testing.
+
+## Architecture
+
+The app keeps UI, state and Firebase access in separate layers, so screens never talk to Firebase directly.
+
+<Architecture
+  steps={[
+    { name: "Flutter UI", note: "Screens, widgets and forms" },
+    { name: "State", note: "Provider and ChangeNotifier" },
+    { name: "Services and repositories", note: "One place for auth, Firestore and Storage calls" },
+    { name: "Firebase Auth", note: "Registration, login and sessions" },
+    { name: "Cloud Firestore", note: "Productions holding roles, events and auditions" },
+    { name: "Security rules", note: "Directors manage their productions; cast view theirs" },
+  ]}
+/>
+
+## Three decisions
+
+<Decision
+  choice="A Firebase-first backend"
+  alternative="A custom API server and database"
+  why="Firebase Auth, Firestore and Storage keep the backend simple while giving us authentication and real-time updates out of the box."
+/>
+
+<Decision
+  choice="Production data nested under each production"
+  alternative="Flat top-level collections for roles, events and auditions"
+  why="Roles, events and auditions live beneath each production document, grouped with the production they belong to. Users stay in their own collection for sign-in and casting."
+/>
+
+<Decision
+  choice="Provider and ChangeNotifier for state"
+  alternative="Riverpod or BLoC"
+  why="The MVP doesn't need the extra machinery, so the team picked the lighter option."
+/>
+
+## Proof
+
+<Proof />
+
+## Limits and next steps
+
+- The MVP is still in progress. The README's success checklist and current priorities are open.
+- Notifications through Firebase Cloud Messaging are a stretch goal, not built.
+- Calendar sync, search and filtering, and offline support are future scope.
+- Only two roles exist, director and cast member. An admin role is stretch scope.

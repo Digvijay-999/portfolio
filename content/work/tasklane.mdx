@@ -1,0 +1,60 @@
+## The problem
+
+Long AI processing jobs fail in boring ways. A worker dies mid-job, a message arrives twice, the broker loses one, a browser drops its connection and reconnects. If the job's status lives in the queue or in a worker's memory, any of these can leave a job stuck, duplicated or silently gone. I wanted jobs that survive all of that, with every retry, recovery and cancellation on record.
+
+## What I built
+
+Tasklane is a local-first service for running long AI jobs (PDF ingestion and repository ZIP indexing) and an operations dashboard to watch them. A pdf_ingest job runs five stages: validate_pdf, extract_text, chunk_document, summarize and write_artifacts. It runs on one machine with Docker Compose and needs no API key: a deterministic stub summarizer is the default, and an OpenAI-compatible provider is optional.
+
+The dashboard has four screens: Overview, Jobs, New job and Job detail. Job detail shows a live timeline with one row per attempt and one column per stage, so a recovered job shows attempt 1 ending in "Worker lost" and attempt 2 reusing the finished stages. Each job gets one OpenTelemetry trace.
+
+## Architecture
+
+PostgreSQL holds every job, attempt and event; Redis only carries messages, and a recovery loop covers anything it loses.
+
+<Architecture
+  steps={[
+    { name: "Dashboard", note: "Uploads, jobs, cancel and retry" },
+    { name: "API", note: "Job, first event and outbox row, one transaction" },
+    { name: "PostgreSQL", note: "Jobs, attempts, events, outbox, artifacts" },
+    { name: "Outbox dispatcher", note: "Publishes committed rows to Redis, retries" },
+    { name: "Redis", note: "Celery broker, transport only" },
+    { name: "Worker", note: "Claims job, renews lease, writes checkpoints" },
+    { name: "Recovery loop", note: "Retries expired leases and lost messages" },
+    { name: "SSE stream", note: "Replays stored events, then goes live" },
+  ]}
+/>
+
+## Three decisions
+
+<Decision
+  choice="Job state lives in PostgreSQL, and Redis is only the transport"
+  alternative="Letting Redis and Celery decide a job's status"
+  why="If Redis loses a message, recovery sends another; if Redis is down, the API still shows every job. If a worker dies, recovery notices its expired lease."
+/>
+
+<Decision
+  choice="A transactional outbox: the job, its first event and its message are written in one transaction"
+  alternative="Publishing to Redis directly from the API request"
+  why="A job can never exist without its message, or the other way round. A separate dispatcher moves committed messages to Redis and retries until Redis accepts them."
+/>
+
+<Decision
+  choice="At-least-once delivery with idempotent processing"
+  alternative="Trying to guarantee exactly-once execution"
+  why="The worker's claim is a conditional update in PostgreSQL, so only one delivery starts an attempt. Stages are deterministic and write files atomically, so running one again is harmless."
+/>
+
+## Proof
+
+<Proof />
+
+Measured on one Windows 11 development laptop with the stub summarizer and two worker processes: local numbers, not production scale. The end-to-end tests start real worker and dispatcher processes, kill a worker mid-job and deliver messages twice. An axe audit checks every dashboard screen against WCAG 2.2 AA in light and dark themes.
+
+## Limits and next steps
+
+- Single user and local only: no authentication, no cloud storage, no multi-machine deployment.
+- At-least-once, not exactly-once. A stage can run more than once; that is safe because stages are idempotent, not because duplicates can't happen.
+- Recovery takes a lease period: a killed worker's job is retried only after its 60 s lease runs out.
+- Cancellation waits for the stage boundary, so a long stage runs to its end first.
+- Scanned PDFs are not supported (no OCR), and the end-to-end suites run locally, not in CI.

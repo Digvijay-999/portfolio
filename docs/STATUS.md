@@ -50,3 +50,17 @@ npm run previews
 ```
 
 ## Missing facts and assets
+
+Left out of the site until Dig adds them to docs/FACTS.md (or provides the file):
+
+| What | Where it would go | Notes |
+|---|---|---|
+| CommercePulse dbt and pytest counts, Phase 6 experiments, dashboard screenshot | Chapter 02 proof row, /work/commercepulse | Left out by request |
+| LandSync: which part Dig built | Chapter 05, /work/landsync "What I built" | FACTS names the team, not Dig's part; the case study describes the team's entry and claims no individual work |
+| GeoRecon test count | Chapter 04 proof | FACTS says 158 test functions; the README now says "All 151 unit and integration tests should pass". The site shows FACTS (158); please confirm |
+| StageSync status | /work/stagesync | The README says the MVP is still in progress (success items unchecked); the case study lists that as a limit. Please confirm |
+| Project dates | /work headers | No start/end dates in FACTS or READMEs, so the headers show none |
+| CME answer text | Chapter 01 beat 4 | No real answer text is recorded, so the beat shows the cited files only (no invented answer) |
+| App screenshots (StageSync phone screens, Stucart storefront pages, CME, DocuMind, Tasklane dashboard) | Chapter beats, /work proof | Beats keep their text and drop the media |
+| Videos: Tasklane recovery-demo recording | Chapter 03 links, /work/tasklane | Not linked until a URL exists |
+| GeoRecon footage / point cloud Dig may publish | Chapter 04, georecon.bin | See "GeoRecon point cloud" above |

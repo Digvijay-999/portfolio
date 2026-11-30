@@ -1,0 +1,62 @@
+## The problem
+
+Students, lawyers and companies sit on long, unstructured PDFs. Keyword search misses meaning. A naive LLM app on top of those documents hallucinates, can't point to its sources, runs out of context window, and can be steered by instructions hidden in the document text.
+
+## What I built
+
+With DocuMind AI you upload PDFs, search them semantically and get streamed answers from Groq Llama 3.3 70B that cite the chunks they came from.
+
+- Ingestion parses each PDF, chunks it, embeds it and stores it in ChromaDB, with live progress pushed over Socket.IO.
+- Answers stream over SSE. A filter on the server drops any citation that doesn't match a chunk retrieval actually returned.
+- An agent can work through multi-step tasks with three tools (search, summary, quiz), capped at 5 steps.
+- The Express and TypeScript API sits over PostgreSQL with Prisma, MongoDB, Redis and ChromaDB, with JWT auth, role-based access, Redis caching and rate limiting, an evaluation framework and Razorpay in test mode.
+
+## Architecture
+
+A Next.js 16 frontend talks to an Express backend over REST, SSE and WebSockets; the backend runs the retrieval pipeline and calls out to OpenRouter for embeddings and Groq for answers.
+
+<Architecture
+  steps={[
+    { name: "Upload PDF", note: "Socket.IO streams ingestion progress to the user" },
+    { name: "Parse and chunk", note: "pdf-parse, about 500 tokens, 10% overlap" },
+    { name: "Embed", note: "2048-dimension Nemotron-3 vectors via OpenRouter" },
+    { name: "Store vectors", note: "ChromaDB with cosine similarity" },
+    { name: "Retrieve", note: "Question embedded, closest chunks pulled back" },
+    { name: "Generate", note: "Groq Llama 3.3 70B with chunks as isolated context" },
+    { name: "Check citations", note: "Cited chunk IDs checked against retrieved ones" },
+    { name: "Stream answer", note: "Tokens sent to the browser over SSE" },
+  ]}
+/>
+
+## Three decisions
+
+<Decision
+  choice="PostgreSQL for records, MongoDB for chats"
+  alternative="One database for everything"
+  why="Users, documents and AI usage are relational and need foreign keys with cascade deletes. Chat sessions are threads with their messages embedded, which fits a document store."
+/>
+
+<Decision
+  choice="Verify citations on the server"
+  alternative="Trusting the citations the model writes"
+  why="Models can cite sources that don't exist. The server checks every cited chunk ID against the chunks ChromaDB actually returned before the answer goes out."
+/>
+
+<Decision
+  choice="A hard cap of 5 agent steps"
+  alternative="Letting the agent loop until it decides it's done"
+  why="The cap is a safety boundary on an autonomous loop. Tool arguments are clamped too: quizzes have 1 to 10 questions and queries stop at 4,000 characters."
+/>
+
+## Proof
+
+<Proof />
+
+The backend has 17 Jest test suites with 93+ unit and integration tests, and a separate evaluation suite scores answers on factual recall, concept definitions and comparisons against curated benchmark questions.
+
+## Limits and next steps
+
+- Scanned pages and handwriting aren't read yet. OCR is on the list.
+- Embedding runs inside the API. A BullMQ and Redis queue would handle large batches.
+- Search is dense vectors only. Hybrid search with BM25 keywords is next.
+- Payments run in Razorpay test mode only.
