@@ -35,4 +35,4 @@ Tick items as they finish. A new session continues from the first unticked item.
 - [x] Playwright suite, axe, reduced motion, no-WebGL  - [x] Lighthouse (LCP and CLS met; performance 79–85, see STATUS)  - [x] Review fixes, committed
 
 ## Phase 8: Handover
-- [ ] README  - [ ] STATUS.md  - [ ] Final commit and summary
+- [x] README  - [x] STATUS.md  - [x] Final commit and summary
